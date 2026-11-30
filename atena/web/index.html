@@ -2544,7 +2544,7 @@ function bolhaConteudo(t){
       <div><strong>${escapeHtml(c.nome)}</strong>${c.telefone?`<div class="muted fs-m">${escapeHtml(c.telefone)}</div>`:''}</div></div>`
     ).join('') || '<i class="muted">(contato sem dados)</i>';
   }
-  const cap = t.texto ? `<div style="margin-top:${t.media_id?'5px':'0'};">${escapeHtml(t.texto)}</div>` : '';
+  const cap = t.texto ? `<div class="ws-pre-wrap" style="margin-top:${t.media_id?'5px':'0'};">${escapeHtml(t.texto)}</div>` : '';
   if(t.media_id){
     const src='/api/media/'+encodeURIComponent(t.media_id);
     if(t.tipo==='image'||t.tipo==='sticker') return `<img src="${src}" class="maxw-230 maxh-280 r-r-s d-block cur-pointer" onclick="window.open('${src}')">${cap}${leituraAuto(t)}`;
