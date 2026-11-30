@@ -804,15 +804,21 @@ def _avisar_pre_inscricao(card_id):
     # (30/11/2026: preinscricao_aprovada_0480/1000/1150). Só leva o primeiro nome ({{1}});
     # o resto do texto é responsabilidade de quem o escreveu — inclusive FEQ-1150 (contínuo),
     # que o genérico recusa.
+    # Entre as versões do curso, a de UTILIDADE vence (30/11/2026): as da equipe nasceram
+    # MARKETING, e a Meta corta marketing por usuário (erro 131049, "healthy ecosystem") —
+    # o Antonio (FEQ-1150) não recebeu por isso. `_util` = cópia do mesmo texto como UTILITY.
     especifico = "preinscricao_aprovada_" + curso.split("-")[-1]
-    if st and st.get(especifico) == "APPROVED":
+    versoes = [t for t in (WA.templates_listar() or [])
+               if t.get("name") in (especifico + "_util", especifico)
+               and (st or {}).get(t["name"]) == "APPROVED"]
+    versoes.sort(key=lambda t: t.get("category") != "UTILITY")
+    if versoes:
         primeiro = (lead.get("nome") or "").split()
         if not primeiro:
             return falhou("lead sem nome para o template")
-        corpo = next((c.get("text") or "" for t in (WA.templates_listar() or [])
-                      if t.get("name") == especifico
-                      for c in t.get("components", []) if c.get("type") == "BODY"), "")
-        tpl, params, corpo = especifico, [primeiro[0].capitalize()], corpo
+        corpo = next((c.get("text") or "" for c in versoes[0].get("components", [])
+                      if c.get("type") == "BODY"), "")
+        tpl, params = versoes[0]["name"], [primeiro[0].capitalize()]
     else:
         if st is not None and st.get(TPL_PRE_INSCRICAO) != "APPROVED":
             return falhou(f"template {TPL_PRE_INSCRICAO} ainda não aprovado na Meta")

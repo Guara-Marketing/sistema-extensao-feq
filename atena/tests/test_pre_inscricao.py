@@ -180,6 +180,27 @@ def test_template_do_curso_vence_o_generico():
     assert msg.startswith("Oi, João!"), msg
 
 
+def test_versao_utilidade_vence_a_de_marketing():
+    """Com as duas versões aprovadas, sai a UTILITY: marketing sofre corte por usuário."""
+    A.EST.upsert_lead("util1", nome="Bia", telefone="+5519997771005",
+                      curso="FEQ-0480", fase="Pré-Inscrito")
+    enviados = []
+    o_st, o_ls, o_env = A.WA.templates_status, A.WA.templates_listar, A.WA.enviar_template
+    nomes = ["preinscricao_aprovada_0480", "preinscricao_aprovada_0480_util"]
+    A.WA.templates_status = lambda forcar=False: {n: "APPROVED" for n in nomes}
+    A.WA.templates_listar = lambda forcar=False: [
+        {"name": nomes[0], "category": "MARKETING", "components": [{"type": "BODY", "text": "Oi, {{1}}! mkt"}]},
+        {"name": nomes[1], "category": "UTILITY", "components": [{"type": "BODY", "text": "Oi, {{1}}! util"}]}]
+    A.WA.enviar_template = lambda tel, nome, params=None, **k: (
+        enviados.append(nome) or {"ok": True, "wamid": "w2"})
+    try:
+        assert A._avisar_pre_inscricao("util1").get("ok")
+    finally:
+        A.WA.templates_status, A.WA.templates_listar, A.WA.enviar_template = o_st, o_ls, o_env
+    assert enviados == ["preinscricao_aprovada_0480_util"], enviados
+    assert A.EST.historico("util1")[-1]["texto"] == "Oi, Bia! util"
+
+
 def test_optout_nao_recebe():
     A.EST.upsert_lead("optx", nome="Opt Out", telefone="+5519997771003",
                       curso="FEQ-0480", fase="Pré-Inscrito")

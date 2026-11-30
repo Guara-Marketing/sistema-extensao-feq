@@ -375,7 +375,10 @@ para o consultor falar com o lead quando:
 **Template do próprio curso vence o genérico** (30/11/2026): se existe
 `preinscricao_aprovada_<número>` APPROVED na Meta (a equipe criou 0480, 1000 e 1150), é ele
 que sai, só com o primeiro nome em `{{1}}`. É assim que FEQ-1150 (contínuo, recusado pelo
-genérico) recebe a mensagem; o texto específico é responsabilidade de quem o escreveu.
+genérico) recebe a mensagem; o texto específico é responsabilidade de quem o escreveu. Entre as versões do curso,
+a **UTILITY** vence: as da equipe nasceram MARKETING e a Meta corta marketing por usuário
+(erro 131049 — o primeiro envio ao FEQ-1150 falhou assim). `preinscricao_aprovada_<n>_util`
+é a cópia do mesmo texto como utilidade (submetidas em 30/11/2026).
 
 O texto enviado vai inteiro para a conversa (`autor = template`): o consultor vê o que
 o lead leu. Submissão: `python3 -m atena.ops.criar_template_pre_inscricao` (no VPS).
