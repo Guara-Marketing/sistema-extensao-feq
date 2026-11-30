@@ -41,7 +41,7 @@ Todos os comandos rodam **no Mac**, na raiz do repositório, salvo indicação.
 | Tamanho | 2 vCPU, 412 MB RAM + 1 GB swap, disco 19 GB (4,8 GB usados) |
 | Serviços systemd | `atena` (waitress em `0.0.0.0:8095`), `caddy` (80/443 → 8095) |
 | Pacotes Python | Flask 3.1.3, requests 2.34.2, rdflib 7.6.0, pyshacl 0.31.0, waitress 3.0.2, weasyprint 69.0 |
-| Domínio | `feq.vitoraugolis.com.br` (registro A, DNS no registro.br) |
+| Domínio | `feq.guaramedia.com.br` (registro A na zona guaramedia.com.br, DNS no registro.br; até 30/11/2026 era feq.vitoraugolis.com.br) |
 | Fallback | `3.218.159.36.sslip.io` — **embutido nas LPs publicadas** (ver passo 7) |
 
 O deploy instala as versões mais recentes dos pacotes (não há pin). Se algo quebrar no
@@ -53,7 +53,7 @@ servidor novo, fixe as versões da tabela com `pip install pacote==versão`.
    disco, IP fixo. x86_64 ou arm64 servem.
 2. Firewall do provedor: liberar **só a porta 22** por enquanto. 80 e 443 abrem no passo 5.
    A 8095 nunca deve ficar aberta para fora.
-3. Baixar o TTL do registro A de `feq.vitoraugolis.com.br` no registro.br para o mínimo.
+3. Baixar o TTL do registro A de `feq.guaramedia.com.br` no registro.br para o mínimo.
 4. Definir as variáveis usadas no resto do runbook:
 
 ```bash
@@ -122,21 +122,21 @@ Se falhar: `ssh -i $KNEW $NEW 'journalctl -u atena -n 50 --no-pager'`.
 1. Abrir as portas **80 e 443** no firewall do provedor novo.
 2. Testar pelo fallback antes do DNS: `curl -fsS https://<IP_NOVO>.sslip.io/health`
    (o Caddy emite o certificado na primeira chamada; pode levar alguns segundos).
-3. No registro.br, apontar o registro A de `feq.vitoraugolis.com.br` para `<IP_NOVO>`.
-4. Acompanhar: `dig +short feq.vitoraugolis.com.br` até devolver o IP novo, depois
-   `curl -fsS https://feq.vitoraugolis.com.br/health`.
+3. No registro.br, apontar o registro A de `feq.guaramedia.com.br` para `<IP_NOVO>`.
+4. Acompanhar: `dig +short feq.guaramedia.com.br` até devolver o IP novo, depois
+   `curl -fsS https://feq.guaramedia.com.br/health`.
 
 Fim do downtime.
 
 ## 6. Verificação funcional
 
-- [ ] Login na Central em `https://feq.vitoraugolis.com.br` com um usuário real; conversas e funil aparecem.
+- [ ] Login na Central em `https://feq.guaramedia.com.br` com um usuário real; conversas e funil aparecem.
 - [ ] Mandar uma mensagem de WhatsApp de um número de teste para o número da FEQ: aparece em Conversas e o agente responde.
-- [ ] `https://feq.vitoraugolis.com.br/ponte?curso=FEQ-0480` abre.
+- [ ] `https://feq.guaramedia.com.br/ponte?curso=FEQ-0480` abre.
 - [ ] Gerar/abrir um guia em PDF pela Central (valida WeasyPrint e a fonte Inter no host novo).
 - [ ] Meta for Developers → app → Webhooks (WhatsApp e Página): a URL de callback usa o
       **domínio**. Se estiver com `3.218.159.36.sslip.io`, trocar para
-      `https://feq.vitoraugolis.com.br/webhook/whatsapp` e `/webhook/meta`
+      `https://feq.guaramedia.com.br/webhook/whatsapp` e `/webhook/meta`
       (token de verificação = `META_VERIFY_TOKEN` do `.env`).
 - [ ] No dia seguinte: existe `atena/backups/atena_<data>_0600.db` novo (backup das 06h BRT).
 

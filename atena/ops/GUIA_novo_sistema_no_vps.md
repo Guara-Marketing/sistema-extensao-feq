@@ -101,5 +101,5 @@ Se um aviso disparar depois que o seu sistema subir, o primeiro passo é medir o
 - [ ] App escuta em `127.0.0.1:<porta>` (`ss -tlnp | grep <porta>`)
 - [ ] `https://seu.dominio` abre com certificado válido
 - [ ] `free -h` com mais de 300 MB "available" com tudo rodando
-- [ ] `https://feq.vitoraugolis.com.br` continua abrindo (a Atena não foi afetada)
+- [ ] `https://feq.guaramedia.com.br` continua abrindo (a Atena não foi afetada)
 - [ ] README curto na sua home: como fazer deploy, como reiniciar, onde ficam os dados

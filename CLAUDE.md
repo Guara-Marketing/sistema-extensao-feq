@@ -118,10 +118,10 @@ set -a && source .env && set +a
 
 # Sistema v2 (atena/) — PRODUÇÃO no VPS Oracle Cloud 144.33.22.236 (systemd atena+caddy),
 # migrado do Lightsail em 13/10/2026 (atena/ops/RUNBOOK_migracao_vps.md). Chave: ~/.ssh/oracle-b.key
-# https://feq.guaramedia.com.br (domínio definitivo, em migração desde 26/11/2026) ·
-# https://feq.vitoraugolis.com.br (antigo, servido em paralelo) · https://144.33.22.236.sslip.io (fallback por IP)
+# https://feq.guaramedia.com.br (domínio desde 30/11/2026; o antigo feq.vitoraugolis.com.br, pessoal,
+# foi desligado) · https://144.33.22.236.sslip.io (fallback por IP)
 # O Lightsail antigo (3.218.159.36) foi APAGADO em 13/10/2026; o deploy recusa esse IP.
-# Webhooks da Meta (WhatsApp e leadgen) apontam para o domínio desde a mesma data.
+# Webhooks da Meta (WhatsApp e leadgen, app WABA FEQ) apontam para feq.guaramedia.com.br desde 30/11/2026.
 zsh atena/ops/deploy_vps.sh 144.33.22.236 ubuntu   # deploy (rsync; NÃO sobrescreve
 #   .env, atena/data nem a ontologia — catalogo.jsonld/versoes são dado de produção,
 #   escritos pelo Injetor; sobrescrevê-los desfazia mudanças aprovadas em silêncio)
@@ -293,8 +293,8 @@ Reescrita **v2** (monólito modular `atena/`, ancoragem ontológica) implementad
   `lp_auto.rodar`) republica sozinho toda LP cuja renderização mude. As baselines
   (`config lp_hash_<curso>`) foram congeladas no estado atual para nada ir ao ar sem
   revisão; os valores anteriores estão em `config lp_hash_backup_31ago`.
-- ✅ As 12 LPs no ar já usam `feq.vitoraugolis.com.br` nos webhooks (conferido em
-  13/10/2026 decodificando o bloco base64 de cada página). Nada depende mais de `sslip.io`.
+- ✅ As 11 LPs no ar usam `feq.guaramedia.com.br` nos webhooks (conferido em 30/11/2026
+  decodificando o bloco base64 de cada página). Nada depende de `sslip.io`.
 - ✅ `META_ADS_TOKEN` trocado em 08/11/2026 por token de System User (não expira). De 10/10 a
   08/11 o CAPI falhou: as 4 inscrições confirmadas dentro da janela de 7 dias da Meta foram
   reenviadas (`funil.reenviar_falhas`, hora original); 5 mais antigas ficaram de fora.
@@ -311,11 +311,9 @@ Reescrita **v2** (monólito modular `atena/`, ancoragem ontológica) implementad
   sem turma/link na Extecamp ainda. Agente manda a LP (`urlInscricaoLead`); fichas ficam
   pendentes no robô. Quando o link sair: `/api/injetor/oferecimento`, remover o campo e
   reprocessar as fichas (`specs/08`).
-- **Migração de domínio para `feq.guaramedia.com.br`** (26/11/2026): o Caddy já serve os dois
-  domínios (`deploy_vps.sh`). Falta: registro A `feq` → 144.33.22.236 no registro.br (zona
-  guaramedia.com.br); trocar `ATENA_PUBLIC_URL` no `.env` do VPS (o tick horário republica as
-  12 LPs com o webhook novo — conferir uma); trocar as URLs de callback do WhatsApp e do leadgen
-  no app da Meta; atualizar README, `semente.md` e `onboarding/manual-atena.html`. Trocar também o domínio na fórmula
-  `IMPORTDATA` da planilha da secretaria (aba "Inscritos com Desconto - 2026/2027", célula B3; spec 15). Só depois de
-  alguns dias: tirar o domínio antigo do Caddy e apagar o registro A de `vitoraugolis`.
+- ✅ **Domínio `feq.guaramedia.com.br`** (30/11/2026): `ATENA_PUBLIC_URL`, as 11 LPs, os dois
+  webhooks da Meta, a fórmula da planilha da secretaria e o Caddy passaram para ele; o
+  pessoal `feq.vitoraugolis.com.br` saiu do Caddy. Favoritos (bookmarklets) da coleta e do
+  preenchimento assistido instalados antes disso apontam para o antigo: arrastar de novo.
+  Pendente do Vitor: apagar o registro A `feq` da zona vitoraugolis.com.br.
 - Rotacionar quaisquer segredos que tenham circulado em texto.

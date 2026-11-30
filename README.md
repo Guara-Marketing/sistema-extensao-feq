@@ -4,7 +4,7 @@ CRM operado por agentes de IA para captação de alunos dos cursos de Extensão 
 Faculdade de Engenharia Química da Unicamp. Leads entram por campanhas Meta/Google,
 agentes conversam pelo WhatsApp e a Central de Operação dá ao time o controle humano.
 
-**Produção:** https://feq.vitoraugolis.com.br · **Specs:** `specs/` · **Contexto para IA:** `CLAUDE.md`
+**Produção:** https://feq.guaramedia.com.br · **Specs:** `specs/` · **Contexto para IA:** `CLAUDE.md`
 
 ---
 

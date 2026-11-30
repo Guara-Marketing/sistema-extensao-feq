@@ -366,7 +366,7 @@ def _base(url):
             _os.environ["ATENA_PUBLIC_URL"] = velho
 
 
-check(_base("http://feq.vitoraugolis.com.br") == "https://feq.vitoraugolis.com.br",
+check(_base("http://feq.guaramedia.com.br") == "https://feq.guaramedia.com.br",
       "domínio público em http é promovido a https (senão o atalho morre calado)")
 check(_base("http://localhost:8095") == "http://localhost:8095",
       "loopback continua http — em dev não há TLS e o navegador aceita")

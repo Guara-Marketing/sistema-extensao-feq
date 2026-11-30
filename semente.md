@@ -17,7 +17,7 @@ Unicamp (e do Instituto de Economia, curso ECO-1100). Os leads chegam por Meta/G
 landing pages; a Atena conversa pelo WhatsApp Business Cloud, qualifica o lead, faz a inscrição na
 Extecamp e acompanha até a matrícula. A **Central de Operação** é a interface web que a equipe usa.
 
-- Produção: **https://feq.vitoraugolis.com.br** (fallback: https://144.33.22.236.sslip.io)
+- Produção: **https://feq.guaramedia.com.br** (fallback: https://144.33.22.236.sslip.io)
 - Stack: Python 3 + Flask (servido por waitress) + SQLite + ontologia JSON-LD/SHACL. Sem framework pesado.
 - Contexto completo: **`CLAUDE.md`** na raiz do repo (lido automaticamente pelo Claude Code) e
   as **specs em `specs/`, que são a fonte da verdade**.
@@ -69,7 +69,7 @@ gh auth status && gh repo view Guara-Marketing/sistema-extensao-feq --json viewe
 
 # 5. acesso ao servidor (somente leitura)
 ssh -i ~/.ssh/oracle-b.key ubuntu@144.33.22.236 'systemctl is-active atena caddy; free -h; df -h /'
-curl -s -o /dev/null -w "%{http_code}\n" https://feq.vitoraugolis.com.br/
+curl -s -o /dev/null -w "%{http_code}\n" https://feq.guaramedia.com.br/
 ```
 
 Depois disso, **leia `CLAUDE.md` e a spec da área que vai mexer** antes de propor qualquer código.
@@ -97,7 +97,7 @@ em 09/07/2026 uma instância local com tokens reais reenviou template a ~28 lead
 ```bash
 zsh atena/ops/deploy_vps.sh 144.33.22.236 ubuntu
 ssh -i ~/.ssh/oracle-b.key ubuntu@144.33.22.236 'systemctl is-active atena && sudo journalctl -u atena -n 30 --no-pager'
-curl -s -o /dev/null -w "%{http_code}\n" https://feq.vitoraugolis.com.br/
+curl -s -o /dev/null -w "%{http_code}\n" https://feq.guaramedia.com.br/
 ```
 
 O deploy faz rsync do código, **reinicia o serviço** (a Central cai por alguns segundos) e
