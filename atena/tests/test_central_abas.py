@@ -242,6 +242,26 @@ def test_captabilidade_traz_meta_e_datas_para_reporte():
     assert cur["ECO-1100"]["detalhe"]["meta"] is None
 
 
+def test_pre_inscricao_vai_para_aba_propria():
+    """Pré-inscrição (só declarações, sem CPF) sai de Inscrições e vai para Pré-inscritos;
+    a notificação leva para a aba certa."""
+    ficha = _com_ficha("meta-19900000031")
+    pre = "meta-19900000032"
+    A.EST.upsert_lead(pre, nome="Pré Fulana", telefone="+5519900000032", curso="FEQ-0480",
+                      fase="Pré-Inscrito")
+    A.GRW.add_inscricao(pre, "FEQ-0480", "009", json.dumps(
+        {"forma_pagamento": "19 PARCELA(S)", "decl_modalidade": "Estou de acordo."}))
+    c = _cliente()
+    insc = {i["card_id"] for i in c.get("/api/inscricoes").get_json()["inscricoes"]}
+    d = c.get("/api/inscricoes?tipo=pre&status=recebida").get_json()
+    pres = {i["card_id"] for i in d["inscricoes"]}
+    assert ficha in insc and pre not in insc
+    assert pre in pres and ficha not in pres and d["pendentes"] >= 1
+    acao = {n["card_id"]: n.get("acao") for n in c.get("/api/notificacoes").get_json()["itens"]
+            if n["fonte"] == "inscricao"}
+    assert acao[pre] == "preinscritos" and acao[ficha] == "inscricoes", acao
+
+
 if __name__ == "__main__":
     casos = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     falhas = 0

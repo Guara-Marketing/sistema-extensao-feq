@@ -670,6 +670,7 @@ try{ const t = localStorage.getItem('tema'); if(t) document.documentElement.data
       <!-- Caixa de entrada única: o agente comercial abria 5 abas para descobrir se
            tinha trabalho. Fica no topo porque é por onde o dia começa. -->
       <button class="navi" data-sec="notificacoes"><i class="ti ti-bell"></i> Notificações <span class="tag t-bad ml-auto" id="ntCount" style="display:none;"></span></button>
+      <button class="navi" data-sec="preinscritos"><i class="ti ti-user-check"></i> Pré-inscritos <span class="tag t-acc ml-auto" id="prCount" style="display:none;"></span></button>
       <button class="navi" data-sec="inscricoes"><i class="ti ti-file-text"></i> Inscrições <span class="tag t-warn ml-auto" id="inCount" style="display:none;"></span></button>
       <button class="navi" data-sec="coleta"><i class="ti ti-cloud-download"></i> Coleta de Dados</button>
       <button class="navi" data-sec="kanban"><i class="ti ti-layout-columns"></i> Funil</button>
@@ -742,6 +743,24 @@ try{ const t = localStorage.getItem('tema'); if(t) document.documentElement.data
             Cada resposta humana vira lição para o agente não precisar perguntar de novo.</p>
           <div id="ntFiltros" class="gap-6 fwrap-wrap m-0-0-10" style="display:flex;"></div>
           <div id="ntLista"></div>
+        </div>
+      </section>
+
+      <section id="preinscritos" class="hidden">
+        <div class="g sec">
+          <div class="d-flex ai-center gap-10 fwrap-wrap">
+            <h2 class="m-0"><i class="ti ti-user-check"></i> Pré-inscritos</h2>
+            <select id="prFiltro" onchange="inCarregar()" class="w-auto p-5-9 fs-m ml-auto">
+              <option value="recebida">A inscrever</option>
+              <option value="transcrita">Já inscritos</option>
+              <option value="">Todos</option>
+            </select>
+          </div>
+          <p class="muted m-6-2-10">Quem concluiu a pré-inscrição qualificada da página do curso
+            e já recebeu no WhatsApp o link do formulário completo da Extecamp. A fase mostra se a
+            coleta já encontrou a inscrição. Ao marcar <strong>Inscrito</strong>, a conversão é
+            reportada à Meta.</p>
+          <div id="prLista"></div>
         </div>
       </section>
 
@@ -1844,20 +1863,45 @@ async function proporOferecimento(){
 let IN_ABERTA = null;   // card_id da ficha expandida (sobrevive ao polling)
 const IN_ASSIST = {};   // card_id -> resposta do preenchimento assistido (painel aberto)
 
-async function inCarregar(){
-  const f = $('#inFiltro') ? $('#inFiltro').value : 'recebida';
-  const r = await api('/api/inscricoes' + (f ? '?status='+f : ''));
+// As duas abas usam a mesma fila (`inscricoes`); a pré-inscrição (spec 17 §7b) não
+// traz CPF, então não tem robô nem preenchimento assistido — só declarações e conversa.
+async function inCarregar(){ await Promise.all([_inLista(false), _inLista(true)]); }
+
+async function _inLista(pre){
+  const [filtro, cont, lista] = pre ? ['#prFiltro','prCount','#prLista'] : ['#inFiltro','inCount','#inLista'];
+  const f = $(filtro) ? $(filtro).value : 'recebida';
+  const q = [f ? 'status='+f : '', pre ? 'tipo=pre' : ''].filter(Boolean).join('&');
+  const r = await api('/api/inscricoes' + (q ? '?'+q : ''));
   const lst = (r && r.inscricoes) || [];
-  const c = document.getElementById('inCount');
+  const c = document.getElementById(cont);
   if(c){ c.style.display = r.pendentes ? 'inline-flex' : 'none'; c.textContent = r.pendentes || ''; }
-  const cx = $('#inLista'); if(!cx) return;
+  const cx = $(lista); if(!cx) return;
   if(!lst.length){
-    cx.innerHTML = '<div class="muted">Nenhuma ficha nesta fila. 🎉</div>';
+    cx.innerHTML = `<div class="muted">${pre ? 'Nenhum pré-inscrito nesta fila.' : 'Nenhuma ficha nesta fila.'} 🎉</div>`;
     return;
   }
   cx.innerHTML = lst.map(i=>{
     const aberta = IN_ABERTA === i.card_id;
     const feita = i.status === 'transcrita';
+    if(pre) return `
+    <div class="g sec p-12-14 mb-10">
+      <div class="d-flex ai-center gap-10 fwrap-wrap">
+        <i class="ti ti-user-check"></i>
+        <strong>${escapeHtml(i.nome||'(sem nome)')}</strong>
+        <span class="muted">${fmtTel(i.telefone)} · ${escapeHtml(i.email||'')}</span>
+        <span class="chip ${feita?'t-ok':'t-warn'}">${feita?'inscrito':'a inscrever'}</span>
+        <span class="chip">${escapeHtml(i.fase||'')}</span>
+        <span class="chip t-acc">${escapeHtml(i.curso)}/${escapeHtml(i.turma||'')}</span>
+        <span class="muted">${(i.criado||'').slice(0,16).replace('T',' ')}</span>
+        <span class="ml-auto d-flex gap-6 fwrap-wrap">
+          <button class="btn btn-g" onclick="inAlternar('${i.card_id}')">
+            <i class="ti ti-${aberta?'chevron-up':'chevron-down'}"></i> ${aberta?'ocultar':'ver declarações'}</button>
+          <button class="btn btn-g" onclick="abrirConversa('${i.card_id}')"><i class="ti ti-messages"></i> conversa</button>
+          ${feita?'':`<button class="btn btn-p" onclick="inTranscrita('${i.card_id}')"><i class="ti ti-check"></i> Inscrito</button>`}
+        </span>
+      </div>
+      ${aberta ? inFicha(i) : ''}
+    </div>`;
     return `
     <div class="g sec p-12-14 mb-10">
       <div class="d-flex ai-center gap-10 fwrap-wrap">
@@ -2042,7 +2086,7 @@ function _ntAcoes(n){
   const b = (cls, onclick, ico, txt, title='') =>
     `<button class="btn ${cls} p-5-10" onclick="${onclick}" title="${title}"><i class="ti ${ico}"></i>${txt?' '+txt:''}</button>`;
   const abrir = n.card_id ? b('btn-g', `abrirConversa('${n.card_id}')`, 'ti-messages', 'abrir') : '';
-  if(n.fonte==='inscricao') return b('btn-p', "irPara('inscricoes')", 'ti-arrow-right', 'ficha') + abrir;
+  if(n.fonte==='inscricao') return b('btn-p', `irPara('${n.acao||'inscricoes'}')`, 'ti-arrow-right', 'ficha') + abrir;
   if(n.fonte==='alerta') return abrir + b('btn-g', `ntLer(${n.id})`, 'ti-check', '', 'Marcar como lido');
   const x = b('btn-g', `dispensarAprov('${n.chave}')`, 'ti-x', '', 'Dispensar — volta se houver novidade');
   if(n.tipo==='proposta') return b('btn-p', `ntAprovar('${n.card_id}')`, 'ti-send', 'Aprovar e enviar')

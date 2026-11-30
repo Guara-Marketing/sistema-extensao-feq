@@ -333,7 +333,7 @@ contato já foi captado na etapa 1, então desqualificar não perde o lead.
 | Guarda | card no CRM: nome, e-mail, telefone, opt-in, UTMs, sessão | tudo da etapa 1 **+ `inscricoes.dados_json`** (forma de pagamento + `decl_*` com a frase confirmada) |
 | Evento de funil | `etapa1` (sem CAPI) | `inicio_inscricao` → CAPI InitiateCheckout, mesmo `event_id` do Pixel |
 | Fase no kanban | Lead | **Pré-Inscrito** (§7c; nunca regride quem já está adiante) |
-| Aba Inscrições | fora | **entra** — fila do consultor, grupo "Qualificação" |
+| Aba da Central | fora | **Pré-inscritos** (30/11/2026) — aba própria, separada das fichas com CPF de Inscrições; mostra a fase atual e as declarações; "Inscrito" marca a conversão |
 | Robô Extecamp (spec 21) | — | **não dispara** (sem CPF não há o que inscrever) |
 | Régua | 2 h → `feq_lead` ("teve dificuldade?") | fora enquanto a pré-inscrição está `recebida` |
 | Fim da jornada | abre a etapa 2 | `/thank-you-page-lp/`: "Pré-inscrição concluída! Em breve um de nossos consultores de Extensão entra em contato…" |

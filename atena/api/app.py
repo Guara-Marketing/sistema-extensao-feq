@@ -707,12 +707,25 @@ def _ficha_para_humano(dados_json, lead=None):
     return grupos
 
 
+def _e_pre_inscricao(dados_json):
+    """Ficha da etapa 2 qualificada (desde 26/11/2026, spec 17 §7b): traz as declarações
+    `decl_*` e não traz os dados pessoais. A ficha antiga (com CPF) segue na aba Inscrições."""
+    try:
+        return any(k.startswith("decl_") for k in json.loads(dados_json or "{}"))
+    except ValueError:
+        return False
+
+
 @app.route("/api/inscricoes")
 def inscricoes_lista():
-    """Fila de fichas da etapa 2: o que o agente comercial precisa transcrever."""
+    """Fila de fichas da etapa 2: o que o agente comercial precisa transcrever.
+    `tipo=pre` devolve só as pré-inscrições (aba Pré-inscritos); sem ele, só as fichas."""
     status = (request.args.get("status") or "").strip() or None
+    pre = request.args.get("tipo") == "pre"
     out = []
     for i in GRW.inscricoes(status=status):
+        if _e_pre_inscricao(i["dados_json"]) != pre:
+            continue
         lead = EST.get_lead(i["card_id"]) or {}
         out.append({
             "id": i["id"], "card_id": i["card_id"], "curso": i["curso"],
@@ -1031,11 +1044,13 @@ def notificacoes():
                       "ts": a["criado"], "lido": False})
     for i in GRW.inscricoes(status="recebida"):
         lead = EST.get_lead(i["card_id"]) or {}
+        pre = _e_pre_inscricao(i["dados_json"])
+        quem = f"{lead.get('nome') or i['card_id']} ({i['curso']})"
         itens.append({"fonte": "inscricao", "categoria": "ficha", "id": i["id"], "tipo": "ficha_nova",
-                      "texto": f"Pré-inscrição de {lead.get('nome') or i['card_id']} "
-                               f"({i['curso']}) aguardando a inscrição na Extecamp",
+                      "texto": (f"Pré-inscrição de {quem} aguardando a inscrição na Extecamp" if pre
+                                else f"Ficha de {quem} aguardando transcrição na Extecamp"),
                       "card_id": i["card_id"], "ts": i["criado"], "lido": False,
-                      "acao": "inscricoes"})
+                      "acao": "preinscritos" if pre else "inscricoes"})
     agora = datetime.datetime.now()
     # A fila de aprovações mede idade em HORAS; alertas e fichas têm timestamp. Para
     # ordenar tudo junto, converto horas -> ts (não o contrário): timestamp é o dado

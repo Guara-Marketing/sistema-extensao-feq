@@ -25,6 +25,12 @@ humana** quando necessário, **estatísticas** do funil e a porta do **Injetor**
    fundamentaram (preço/data/requisito → tripla do grafo).
 6. **Notificações** (11/08/2026) — caixa de entrada única do agente comercial.
 7. **Inscrições** (11/08/2026) — fila de fichas da etapa 2, prontas para transcrever.
+   **Pré-inscritos** (30/11/2026) — aba própria, acima de Inscrições: as fichas da
+   pré-inscrição qualificada (`decl_*`, sem CPF; spec 17 §7b) saem da fila de Inscrições.
+   Sem robô nem preenchimento assistido (não há CPF); mostra a fase atual do card
+   (a coleta já pode ter achado a inscrição) e o botão **Inscrito** (mesmo
+   `/transcrita`, reporta a conversão). `GET /api/inscricoes?tipo=pre`; a notificação
+   da ficha leva à aba certa (`acao`).
 8. **Captabilidade** (25/09/2026, painel inicial) — por curso: status, inscritos Extecamp, turma,
    janela de inscrição (com dias até fechar), boleto, aulas, meta/meta segura (`cursos_metas`,
    com % atingido), vagas, modalidade, horário, carga, preço à vista, professor. Botão
