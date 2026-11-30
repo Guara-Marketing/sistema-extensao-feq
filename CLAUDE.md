@@ -315,6 +315,7 @@ Reescrita **v2** (monólito modular `atena/`, ancoragem ontológica) implementad
   domínios (`deploy_vps.sh`). Falta: registro A `feq` → 144.33.22.236 no registro.br (zona
   guaramedia.com.br); trocar `ATENA_PUBLIC_URL` no `.env` do VPS (o tick horário republica as
   12 LPs com o webhook novo — conferir uma); trocar as URLs de callback do WhatsApp e do leadgen
-  no app da Meta; atualizar README, `semente.md` e `onboarding/manual-atena.html`. Só depois de
+  no app da Meta; atualizar README, `semente.md` e `onboarding/manual-atena.html`. Trocar também o domínio na fórmula
+  `IMPORTDATA` da planilha da secretaria (aba "Inscritos com Desconto - 2026/2027", célula B3; spec 15). Só depois de
   alguns dias: tirar o domínio antigo do Caddy e apagar o registro A de `vitoraugolis`.
 - Rotacionar quaisquer segredos que tenham circulado em texto.
