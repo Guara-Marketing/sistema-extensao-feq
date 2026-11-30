@@ -2538,7 +2538,12 @@ def planilha_desconto():
     if not token or not hmac.compare_digest(request.args.get("t", ""), token):
         return "", 404
     from atena.growth import planilha_desconto as pd
-    return pd.tsv(pd.linhas(EST, GRW, ONTO.ont)), 200, {
+    rows = pd.linhas(EST, GRW, ONTO.ont)
+    if not rows:   # a mensagem vem daqui: na planilha, o IFERROR fica só para falha de conexão
+        ini = (ONTO.ont.curso("FEQ-0480").get("promocao") or {}).get("inicio", "")
+        rows = [(f"Nenhuma inscrição no FEQ-0480 desde {'/'.join(reversed(ini.split('-')))} "
+                 "(início da promoção)",)]
+    return pd.tsv(rows), 200, {
         "Content-Type": "text/tab-separated-values; charset=utf-8", "Cache-Control": "no-store"}
 
 

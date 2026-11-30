@@ -194,7 +194,8 @@ A secretaria lança o valor promocional à mão no termo/boletos (o formulário 
 mostra o valor cheio). A aba "Inscritos com Desconto - 2026/2027" da planilha *Controle
 Divulgação Extensão FEQ Unicamp* puxa a lista com `=IMPORTDATA` de
 `/planilha/feq-0480-desconto.tsv?t=<PLANILHA_TOKEN>` (o Google atualiza ~1h; sem
-credencial Google no VPS). Sem `PLANILHA_TOKEN`, a rota responde 404.
+credencial Google no VPS). Sem `PLANILHA_TOKEN`, a rota responde 404. Sem ninguém no período, responde a frase
+"Nenhuma inscrição…"; o `IFERROR` da fórmula fica só para falha de conexão.
 
 - **Quem entra**: cards com `extecamp_json` do FEQ-0480 nas abas *inscritos* ou
   *matriculados* (cancelado não), com data de inscrição na Extecamp dentro de

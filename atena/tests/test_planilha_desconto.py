@@ -23,6 +23,13 @@ def _aluno(cid, nome, aba, desde, forma=None, curso="FEQ-0480"):
         A.GRW.add_inscricao(cid, curso, "009", json.dumps({"forma_pagamento": forma}))
 
 
+def test_vazio_diz_que_esta_vazio():
+    """Sem inscrição no período a rota responde a frase, não um arquivo vazio: na
+    planilha, o IFERROR passa a significar só 'não conseguiu buscar'."""
+    r = A.app.test_client().get("/planilha/feq-0480-desconto.tsv?t=segredo-teste")
+    assert r.get_data(as_text=True).startswith("Nenhuma inscrição no FEQ-0480 desde 26/11/2026"), r.get_data(as_text=True)
+
+
 def test_lista_da_promocao():
     _aluno("p1", "Ana Parcelada", "inscritos", "28/11/2026 10:00:00",
            "19 PARCELA(S) DE R$ 799,90 ATRAVÉS DE BOLETO BANCÁRIO")
@@ -44,5 +51,6 @@ def test_lista_da_promocao():
 
 
 if __name__ == "__main__":
+    test_vazio_diz_que_esta_vazio()
     test_lista_da_promocao()
-    print("1/1 passaram.")
+    print("2/2 passaram.")
