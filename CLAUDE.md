@@ -107,6 +107,7 @@ PORT=8080                       # 8090 cérebro v1 · 8095 Central v2
 META_ADS_TOKEN=... META_AD_ACCOUNT_ID=act_... META_PIXEL_ID=... META_CAPI_TOKEN=...
 GROWTH_CPL_MAX=60 GROWTH_SHIFT_PCT=20 GROWTH_AUTO_APPLY=0 GROWTH_TEST_EVENT_CODE=...
 INSCRICAO_AUTO=0                # 1 = robô inscreve na Extecamp assim que a ficha chega (spec 21)
+PLANILHA_TOKEN=...               # planilha da secretaria (IMPORTDATA) de inscritos com desconto (spec 15)
 ```
 
 ## 6. Como rodar e testar

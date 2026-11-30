@@ -2530,6 +2530,18 @@ def ingestao_simulate():
     return jsonify(ING.ingest(request.get_json(silent=True) or {}))
 
 
+@app.route("/planilha/feq-0480-desconto.tsv")
+def planilha_desconto():
+    """Lida pela planilha da secretaria com =IMPORTDATA (atena/growth/planilha_desconto.py).
+    Pública fora de /api, mas só com o token próprio: são nomes de alunos."""
+    token = os.environ.get("PLANILHA_TOKEN", "")
+    if not token or not hmac.compare_digest(request.args.get("t", ""), token):
+        return "", 404
+    from atena.growth import planilha_desconto as pd
+    return pd.tsv(pd.linhas(EST, GRW, ONTO.ont)), 200, {
+        "Content-Type": "text/tab-separated-values; charset=utf-8", "Cache-Control": "no-store"}
+
+
 @app.route("/ponte")
 def ponte_page():
     """Bridge page pública (spec 16 §2): anúncio -> modal -> Pixel+CAPI -> Extecamp."""

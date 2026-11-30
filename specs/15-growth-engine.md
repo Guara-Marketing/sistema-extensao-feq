@@ -187,3 +187,20 @@ Cron (crontab -e):
 5. Boleto há 25 h sem confirmação → 1 template de recuperação; nada antes de 48 h do toque.
 6. Lead ingerido com consentimento → `optin_ts`/`optin_fonte` preenchidos.
 7. Sem tokens no ambiente, todos os comandos rodam em dry-run sem erro.
+
+## Planilha de inscritos com desconto (30/11/2026)
+
+A secretaria lança o valor promocional à mão no termo/boletos (o formulário da Extecamp
+mostra o valor cheio). A aba "Inscritos com Desconto - 2026/2027" da planilha *Controle
+Divulgação Extensão FEQ Unicamp* puxa a lista com `=IMPORTDATA` de
+`/planilha/feq-0480-desconto.tsv?t=<PLANILHA_TOKEN>` (o Google atualiza ~1h; sem
+credencial Google no VPS). Sem `PLANILHA_TOKEN`, a rota responde 404.
+
+- **Quem entra**: cards com `extecamp_json` do FEQ-0480 nas abas *inscritos* ou
+  *matriculados* (cancelado não), com data de inscrição na Extecamp dentro de
+  `promocao.inicio`–`promocao.fim` da ontologia. Prorrogou a promoção, a planilha segue.
+- **Colunas**: nome, curso, desconto. O percentual é derivado das `ofertas`:
+  parcelado = 1 − parcela promocional ÷ parcela de tabela (7,64%); à vista =
+  `desconto_pct` (15%). Forma vinda da ficha da LP; quem se inscreveu direto na
+  Extecamp sai com as duas opções ("7,64% se parcelado · 15% se à vista").
+- Código: `atena/growth/planilha_desconto.py`; teste `atena/tests/test_planilha_desconto.py`.
