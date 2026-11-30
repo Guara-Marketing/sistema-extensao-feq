@@ -209,6 +209,86 @@ def test_optout_nao_recebe():
     assert not r.get("ok") and "não receber" in r["motivo"]
 
 
+
+# ---- Qualificação Sim/Não (30/11/2026) ---------------------------------------------
+
+def test_etapa2_e_sim_ou_nao_sem_pre_marcar():
+    """Cada ponto tem Sim e Não com o mesmo peso; pagamento tem "nenhuma serve"."""
+    h = ponte._etapa2_html(ONT.curso("FEQ-0480"))
+    assert 'type="checkbox"' not in h and " checked" not in h
+    for k in ("decl_requisito", "decl_modalidade", "decl_boleto"):
+        assert h.count(f'name="{k}"') == 2, k
+        assert f'value="{ponte.NAO_PREFIXO}' in h
+    assert ponte.NAO_PAGAMENTO in h and h.count("decl-aviso") == 4
+
+
+def test_recusa_nao_qualifica_nem_converte():
+    c = _cliente()
+    tel, ev = "19997771009", "ev-nao-1"
+    cid = c.post("/webhook/ponte", json={"nome": "Rui Não", "whatsapp": tel,
+                                         "curso": "FEQ-0480", "event_id": ev}).get_json()["card_id"]
+    chamado = []
+    orig = A._avisar_pre_inscricao
+    A._avisar_pre_inscricao = lambda card_id: chamado.append(card_id)
+    try:
+        r = c.post("/webhook/inscricao", json={
+            "whatsapp": tel, "curso_id": "FEQ-0480", "event_id": ev,
+            "forma_pagamento": "19 PARCELA(S)", "decl_requisito": "Tenho superior completo.",
+            "decl_modalidade": ponte.NAO_PREFIXO + "Estou de acordo com a modalidade.",
+            "decl_boleto": "Estou ciente."}).get_json()
+    finally:
+        A._avisar_pre_inscricao = orig
+    assert r["ok"] and r["qualificado"] is False and r["recusados"] == ["decl_modalidade"], r
+    assert not chamado, "não qualificado não recebe template"
+    assert A.EST.get_lead(cid)["fase"] == "Lead"
+    assert A.GRW.get_inscricao(cid)["status"] == "nao_qualificado"
+    tipos = [e["tipo"] for e in A.GRW.eventos(card_id=cid)]
+    assert "inicio_inscricao" not in tipos, tipos
+    # nem fila de pré-inscritos pendentes, nem notificação
+    pend = {i["card_id"] for i in c.get("/api/inscricoes?tipo=pre&status=recebida").get_json()["inscricoes"]}
+    nq = {i["card_id"] for i in c.get("/api/inscricoes?tipo=pre&status=nao_qualificado").get_json()["inscricoes"]}
+    assert cid not in pend and cid in nq
+    assert cid not in {n.get("card_id") for n in c.get("/api/notificacoes").get_json()["itens"]
+                       if n["fonte"] == "inscricao"}
+
+
+def test_regua_nao_persegue_quem_recusou():
+    import datetime
+    from atena.growth import funil
+    cid = "meta-19997771010"
+    A.EST.upsert_lead(cid, nome="Lu", telefone="+5519997771010", curso="FEQ-0480", fase="Lead")
+    A.GRW.add_evento(cid, "FEQ-0480", "etapa1")
+    iid = A.GRW.add_inscricao(cid, "FEQ-0480", "009", json.dumps(
+        {"forma_pagamento": ponte.NAO_PAGAMENTO}))
+    tocados = []
+    orig = funil._toque
+    funil._toque = lambda g, est, ont, wa, p, agora: tocados.append(p["card_id"]) or True
+    try:
+        depois = datetime.datetime.now() + datetime.timedelta(hours=3)
+        A.GRW.set_inscricao_status(iid, "nao_qualificado")
+        funil.recuperar(A.GRW, A.EST, ONT, A.WA, agora=depois)
+        assert cid not in tocados, tocados
+        A.GRW.set_inscricao_status(iid, "lixo")          # controle: sem o status, a régua tocaria
+        funil.recuperar(A.GRW, A.EST, ONT, A.WA, agora=depois)
+        assert cid in tocados, "controle falhou: o teste não exercita a régua"
+    finally:
+        funil._toque = orig
+
+
+def test_pagina_de_orientacao_sem_conversao():
+    import base64, re
+    h = ponte.pagina_orientacao_html()
+    assert not ponte.ORIENTACAO_SLUG.startswith("thank-you-page")
+    assert "fbq" not in h and "gtag" not in h and "googletagmanager" not in h
+    js = base64.b64decode(re.search(r'atob\("([^"]+)"\)', h).group(1)).decode()
+    assert "fbq" not in js and "gtag" not in js
+    # toda chave que o JS da LP pode mandar em ?m= tem um bloco na página
+    for k in ponte.DECL_CHAVES:
+        m = "valor" if k == "forma_pagamento" else k.replace("decl_", "")
+        assert f'id="mot-{m}"' in h, m
+    logica = (Path(__file__).resolve().parents[1] / "web" / "bridge-logic.js").read_text()
+    assert '"/' + ponte.ORIENTACAO_SLUG + '/"' in logica
+
 if __name__ == "__main__":
     casos = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     falhas = 0

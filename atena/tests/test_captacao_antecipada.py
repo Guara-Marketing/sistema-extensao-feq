@@ -112,8 +112,8 @@ DADOS = ("cpf", "nascimento", "doc_numero", "cep", "rua", "sexo", "comprovante_e
 for html_lp, nome in ((lp, "0295"), (lp_dep, "0670")):
     sobrou = [x for x in DADOS if f'name="{x}"' in html_lp]
     check(not sobrou, f"{nome}: etapa 2 não pede dado de matrícula (sobrou: {sobrou})")
-    check(html_lp.count("<fieldset data-decl=") == 4, f"{nome}: quatro pontos a confirmar")
-    check("de 4 pontos confirmados" in html_lp, f"{nome}: contador bate com os pontos")
+    check(html_lp.count("<fieldset data-decl=") == 4, f"{nome}: quatro pontos a responder")
+    check("de 4 pontos respondidos" in html_lp, f"{nome}: contador bate com os pontos")
     for k in ("decl_requisito", "forma_pagamento", "decl_modalidade", "decl_boleto"):
         check(re.search(rf'name="{k}"[^>]*\srequired', html_lp), f"{nome}: {k} é obrigatório")
 check("Tenho ensino médio completo." in lp, "requisito declarado vem da ontologia (0295: médio)")

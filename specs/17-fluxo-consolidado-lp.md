@@ -323,10 +323,36 @@ um formulário de **qualificação por declarações**. O lead marca, ponto a po
 | 3 | Modalidade e datas | "Estou de acordo com a modalidade … e com as datas da turma: aulas de X a Y, horário" | (contínuo: sem datas) |
 | 4 | Primeiro boleto | "…será emitido em `boleto_data`, logo após o encerramento das inscrições em `inscricoes_fim`" | sem `boleto_data`: só "logo após o encerramento…" (§3e: o dia nunca é derivado do prazo) |
 
-Só segue com tudo marcado (erro sob o ponto que faltou, foco no primeiro). O `value`
-de cada checkbox é a própria frase: a pré-inscrição guarda o texto exato que a pessoa
-confirmou. Quem não se encaixa tem a saída "Fale com um consultor no WhatsApp" — o
-contato já foi captado na etapa 1, então desqualificar não perde o lead.
+**Sim/Não explícito** (30/11/2026). Cada ponto é um par de rádios **Sim / Não**
+(no investimento, uma 3ª opção "Nenhuma serve para mim agora"); nada vem marcado. Só
+segue com todos os pontos respondidos (erro sob o que faltou, foco no primeiro). O
+`value` do Sim é a própria frase; o do Não é `"NÃO: " + frase` (`ponte.NAO_PREFIXO`):
+a pré-inscrição guarda o texto exato a que a pessoa respondeu. Ao marcar um Não, o
+aviso do ponto aparece ("com esta resposta a pré-inscrição não segue") e o botão vira
+"Enviar respostas" — sem surpresa no clique.
+
+**Quem nega qualquer ponto não é qualificado** (`ponte.recusados`):
+- o servidor grava a ficha com status **`nao_qualificado`** e para aí: nada de
+  `inicio_inscricao`/CAPI, nada de Pré-Inscrito, nada de template, nada de robô;
+- a página **não dispara Pixel, Google Ads nem dataLayer** e manda a pessoa para
+  `/lp-pre-inscricao-orientacao/?m=<pontos>` (`ponte.pagina_orientacao_html`, noindex),
+  que explica cada ponto negado (requisito, valor, modalidade, boleto) e oferece
+  WhatsApp, outros cursos e "voltar e revisar". Essa página não carrega fbq/gtag
+  próprios; o GTM do tema WP só conta PageView, e o gatilho de conversão do GTM
+  olha `/thank-you-page`;
+- a régua de recuperação (`funil.recuperar`) e a verificação de inscrito pulam
+  `nao_qualificado` — a pessoa disse que não se encaixa; insistir é spam;
+- a Central lista em **Pré-inscritos → filtro "Não qualificados"**, com as respostas,
+  para o consultor decidir se vale um contato humano. O contato já foi captado na
+  etapa 1, então desqualificar não perde o lead.
+
+Por que não basta "não marcar o checkbox": quem não marca abandona, e abandono vira
+régua de recuperação e ruído no Pixel. Um Não explícito separa "não se encaixa" de
+"desistiu no meio" e mantém o sinal de conversão limpo para a otimização da Meta.
+
+**Bootstrap do JS**: o `atob` devolve bytes Latin-1; o bootstrap decodifica com
+`TextDecoder("utf-8")` antes de injetar, senão textos com acento (como `NÃO:`) chegam
+corrompidos. O laço do bootstrap não usa `<` (o wpautop do WP o trataria como tag).
 
 | | Etapa 1 (contato) | Etapa 2 (pré-inscrição qualificada) |
 |---|---|---|
@@ -335,7 +361,7 @@ contato já foi captado na etapa 1, então desqualificar não perde o lead.
 | Fase no kanban | Lead | **Pré-Inscrito** (§7c; nunca regride quem já está adiante) |
 | Aba da Central | fora | **Pré-inscritos** (30/11/2026) — aba própria, separada das fichas com CPF de Inscrições; mostra a fase atual e as declarações; "Inscrito" marca a conversão |
 | Robô Extecamp (spec 21) | — | **não dispara** (sem CPF não há o que inscrever) |
-| Régua | 2 h → `feq_lead` ("teve dificuldade?") | fora enquanto a pré-inscrição está `recebida` |
+| Régua | 2 h → `feq_lead` ("teve dificuldade?") | fora enquanto a pré-inscrição está `recebida`; nunca para `nao_qualificado` |
 | Fim da jornada | abre a etapa 2 | `/thank-you-page-lp/`: "Pré-inscrição concluída! Em breve um de nossos consultores de Extensão entra em contato…" |
 
 Quem formaliza a matrícula é o **consultor**: colhe os dados na conversa, inscreve na

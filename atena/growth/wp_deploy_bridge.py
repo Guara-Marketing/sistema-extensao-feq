@@ -202,6 +202,13 @@ def publicar_obrigado():
     return _publicar_pagina(OBRIGADO_SLUG, "Obrigado", ponte.pagina_obrigado_html(), noindex=True)
 
 
+def publicar_orientacao():
+    """Publica /lp-pre-inscricao-orientacao/ — destino de quem responde NÃO na etapa 2
+    (ponte.pagina_orientacao_html). Sem pixel; noindex."""
+    return _publicar_pagina(ponte.ORIENTACAO_SLUG, "Pré-inscrição", ponte.pagina_orientacao_html(),
+                            noindex=True)
+
+
 def publicar_contato():
     """Publica /contatos/ — destino do "Contato" do cabeçalho (ponte.pagina_contato_html)."""
     return _publicar_pagina(ponte.CONTATO_SLUG, "Contatos", ponte.pagina_contato_html())
@@ -509,6 +516,8 @@ def main(argv):
                     help="publica TAMBÉM o bloco de cursos da home (só a grade de cards)")
     ap.add_argument("--so-home", action="store_true", help="publica só o bloco da home")
     ap.add_argument("--so-contato", action="store_true", help="publica só a página /contatos/")
+    ap.add_argument("--so-orientacao", action="store_true",
+                    help="publica só a página de quem não se qualificou na etapa 2")
     ap.add_argument("--so-redirecionar", action="store_true",
                     help="só sincroniza os redirecionamentos páginas antigas -> LP")
     args = ap.parse_args(argv)
@@ -526,6 +535,8 @@ def main(argv):
         g.conn.commit()
     if args.so_contato:
         return [publicar_contato()]
+    if args.so_orientacao:
+        return [publicar_orientacao()]
     if args.so_redirecionar:
         return [publicar_redirecionamentos(cursos)]
     if args.so_home:
@@ -533,6 +544,7 @@ def main(argv):
     paginas = renderizar(g, ont, cursos, args.saida)
     resultados = publicar(paginas)
     resultados.append(publicar_obrigado())
+    resultados.append(publicar_orientacao())
     resultados.append(publicar_redirecionamentos(cursos))
     if args.home:
         resultados.append(publicar_home_cursos(g, ont, backup_dir=args.saida))

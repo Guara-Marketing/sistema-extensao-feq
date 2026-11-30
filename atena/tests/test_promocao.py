@@ -267,8 +267,9 @@ check(legivel == [("19x de R$ 799,90", legivel[0][1]), ("R$ 13.987,39 à vista",
       and all("Valor promocional" in d for _, d in legivel),
       "etapa 2 mostra ao lead 19x de R$ 799,90 e R$ 13.987,39 à vista, com o nome da campanha")
 e2 = P._etapa2_html(c0480)
-check(e2.count('type="radio" name="forma_pagamento"') == 2 and "Mais a taxa de inscrição de R$ 69,00 (boleto ou cartão de crédito)." in e2,
-      "investimento: parcelado e à vista como opções + a taxa de inscrição dita")
+check(e2.count('type="radio" name="forma_pagamento"') == 3 and P.NAO_PAGAMENTO in e2
+      and "Mais a taxa de inscrição de R$ 69,00 (boleto ou cartão de crédito)." in e2,
+      "investimento: parcelado, à vista e 'nenhuma serve' (o Não) + a taxa de inscrição dita")
 check("primeiro boleto será emitido em 08/01/2027, logo após o encerramento das inscrições "
       "em 03/01/2027" in e2, "0480: datas do boleto e do fim das inscrições da ontologia")
 check("Tenho ensino superior completo" in e2, "0480 exige superior completo e pede a declaração")

@@ -1,8 +1,8 @@
 /* Atena · Bridge Page (specs 16 §2 e 17 §5) — two-step opt-in + telemetria de sessão.
  * Lê window.BRIDGE = {curso, aberto, webhook, webhook_inscricao, pixel} (do template).
- * Regras: CTA abre a etapa 1 (contato, sem Pixel); a etapa 2 é a pré-inscrição
- * qualificada (confirmações de requisito, valor, modalidade e boleto) e é
- * ela que dispara o Pixel InitiateCheckout com o MESMO event_id que vai ao backend
+ * Regras: CTA abre a etapa 1 (contato, sem Pixel); a etapa 2 é a qualificação
+ * (Sim/Não para requisito, valor, modalidade e boleto). Só quem responde Sim a tudo
+ * dispara o Pixel InitiateCheckout com o MESMO event_id que vai ao backend
  * (dedup CAPI) e leva à página de obrigado — sucesso, falha ou timeout, o lead nunca
  * fica preso esperando o backend.
  * Telemetria: alcance/tempo por seção (data-secao), scroll máx., CTA, modal;
@@ -324,17 +324,34 @@
     window.scrollTo(0, 0);
   }
 
-  // ---- ETAPA 2: pré-inscrição qualificada -> Pixel (AQUI) -> POST -> obrigado ----
-  // Cada fieldset [data-decl] é um ponto a confirmar: um checkbox (requisito,
-  // modalidade, boleto) ou um grupo de opções (forma de pagamento). Só segue com
-  // todos marcados; o erro aparece sob o ponto que faltou, checado no envio.
+  // ---- ETAPA 2: qualificação Sim/Não ------------------------------------------
+  // Cada fieldset [data-decl] é uma pergunta: Sim/Não (requisito, modalidade,
+  // boleto) ou as formas de pagamento + "nenhuma serve". Tudo precisa de resposta.
+  //   • tudo Sim  -> Pixel InitiateCheckout + Google Ads (AQUI) -> POST -> obrigado
+  //   • algum Não -> POST (o servidor reavalia e desqualifica) -> página de
+  //     orientação. NENHUM evento de conversão: a campanha otimiza só para quem
+  //     de fato cabe na turma.
   var formE2 = document.getElementById("etapa2-form");
   var grupos = formE2 ? formE2.querySelectorAll("[data-decl]") : [];
+  var NAO = "NÃO:";
+  var ORIENTACAO = "/lp-pre-inscricao-orientacao/";
+  var BOTAO_SIM = "Concluir pré-inscrição", BOTAO_NAO = "Enviar respostas";
   function marcado(g) { return !!g.querySelector("input:checked"); }
+  function negou(g) {
+    var i = g.querySelector("input:checked");
+    return !!i && i.value.indexOf(NAO) === 0;
+  }
+  function recusas() {
+    var r = [];
+    Array.prototype.forEach.call(grupos, function (g) { if (negou(g)) r.push(g.getAttribute("data-decl")); });
+    return r;
+  }
   function contar() {
     var n = 0;
     Array.prototype.forEach.call(grupos, function (g) {
       var ok = marcado(g);
+      var av = g.querySelector(".decl-aviso");
+      if (av) av.classList.toggle("hidden", !negou(g));
       if (ok) {
         n += 1;
         var e = g.querySelector(".decl-erro");     // corrigiu: o aviso some na hora
@@ -344,6 +361,8 @@
     });
     var alvo = document.getElementById("e2-feitos");
     if (alvo) alvo.textContent = n;
+    var bt = document.getElementById("e2-enviar");
+    if (bt) bt.textContent = recusas().length ? BOTAO_NAO : BOTAO_SIM;
     return n;
   }
   if (formE2) formE2.addEventListener("change", contar);
@@ -359,8 +378,8 @@
       g.querySelectorAll("input").forEach(function (i) { i.setAttribute("aria-invalid", "true"); });
     });
     if (faltando.length) {
-      erro.textContent = faltando.length === 1 ? "Falta confirmar 1 ponto."
-        : "Faltam confirmar " + faltando.length + " pontos.";
+      erro.textContent = faltando.length === 1 ? "Falta responder 1 ponto."
+        : "Faltam responder " + faltando.length + " pontos.";
       erro.classList.remove("hidden");
       faltando[0].querySelector("input").focus();
       faltando[0].scrollIntoView({ block: "center" });
@@ -368,6 +387,37 @@
     }
     erro.classList.add("hidden");
     document.getElementById("e2-enviar").disabled = true;
+
+    var corpo = { whatsapp: LEAD.telefone, nome: LEAD.nome, email: LEAD.email,
+                  curso_id: CFG.curso, event_id: LEAD.event_id,
+                  fbp: cookie("_fbp"), fbc: cookie("_fbc"), url: window.location.href };
+    new FormData(formE2).forEach(function (v, k) { if (v) corpo[k] = v; });
+    var foi = false;
+    function enviar(pagina) {
+      function seguir() {
+        if (foi) return;
+        foi = true;
+        window.location.href = pagina;
+      }
+      fetch(CFG.webhook_inscricao, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify(corpo)
+      }).then(seguir, seguir);
+      setTimeout(seguir, 4000);   // folga ao POST antes de seguir mesmo assim
+    }
+
+    // Algum Não: sem Pixel, sem Google Ads, sem dataLayer de conversão. O motivo vai
+    // na URL só como chave (requisito, valor...), sem dado pessoal, para a página de
+    // orientação mostrar o caminho certo.
+    var nao = recusas();
+    if (nao.length) {
+      enviar(ORIENTACAO + "?m=" + nao.map(function (k) {
+        return k === "forma_pagamento" ? "valor" : k.replace("decl_", "");
+      }).join(","));
+      return;
+    }
 
     // É AQUI que a conversão conta. Mesmo event_id da etapa 1 -> a CAPI (que recebe
     // este mesmo id no POST abaixo) desduplica contra este disparo do Pixel.
@@ -383,27 +433,10 @@
     }
     window.dataLayer.push({ event: "inscricao_concluida", curso: CFG.curso,
                             transaction_id: LEAD.event_id });
-    var corpo = { whatsapp: LEAD.telefone, nome: LEAD.nome, email: LEAD.email,
-                  curso_id: CFG.curso, event_id: LEAD.event_id,
-                  fbp: cookie("_fbp"), fbc: cookie("_fbc"), url: window.location.href };
-    new FormData(formE2).forEach(function (v, k) { if (v) corpo[k] = v; });
-
-    var foi = false;
-    function concluir() {
-      if (foi) return;
-      foi = true;
-      // Página de obrigado e PARA AQUI — a matrícula na Extecamp quem formaliza é o
-      // consultor (aba Inscrições da Central), com os dados colhidos na conversa.
-      // O path continua começando com /thank-you-page porque é o que o gatilho de
-      // conversão do Google Ads/GTM observa.
-      window.location.href = "/thank-you-page-lp/";
-    }
-    fetch(CFG.webhook_inscricao, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      keepalive: true,
-      body: JSON.stringify(corpo)
-    }).then(concluir, concluir);
-    setTimeout(concluir, 4000);   // folga ao POST antes de seguir mesmo assim
+    // Página de obrigado e PARA AQUI — a matrícula na Extecamp quem formaliza é o
+    // consultor (aba Pré-inscritos da Central), com os dados colhidos na conversa.
+    // O path continua começando com /thank-you-page porque é o que o gatilho de
+    // conversão do Google Ads/GTM observa.
+    enviar("/thank-you-page-lp/");
   });
 })();

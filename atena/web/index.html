@@ -753,6 +753,7 @@ try{ const t = localStorage.getItem('tema'); if(t) document.documentElement.data
             <select id="prFiltro" onchange="inCarregar()" class="w-auto p-5-9 fs-m ml-auto">
               <option value="recebida">A inscrever</option>
               <option value="transcrita">Já inscritos</option>
+              <option value="nao_qualificado">Não qualificados</option>
               <option value="">Todos</option>
             </select>
           </div>
@@ -1889,15 +1890,16 @@ async function _inLista(pre){
         <i class="ti ti-user-check"></i>
         <strong>${escapeHtml(i.nome||'(sem nome)')}</strong>
         <span class="muted">${fmtTel(i.telefone)} · ${escapeHtml(i.email||'')}</span>
-        <span class="chip ${feita?'t-ok':'t-warn'}">${feita?'inscrito':'a inscrever'}</span>
+        ${i.status==='nao_qualificado' ? '<span class="chip t-bad">não qualificado</span>'
+          : `<span class="chip ${feita?'t-ok':'t-warn'}">${feita?'inscrito':'a inscrever'}</span>`}
         <span class="chip">${escapeHtml(i.fase||'')}</span>
         <span class="chip t-acc">${escapeHtml(i.curso)}/${escapeHtml(i.turma||'')}</span>
         <span class="muted">${(i.criado||'').slice(0,16).replace('T',' ')}</span>
         <span class="ml-auto d-flex gap-6 fwrap-wrap">
           <button class="btn btn-g" onclick="inAlternar('${i.card_id}')">
-            <i class="ti ti-${aberta?'chevron-up':'chevron-down'}"></i> ${aberta?'ocultar':'ver declarações'}</button>
+            <i class="ti ti-${aberta?'chevron-up':'chevron-down'}"></i> ${aberta?'ocultar':'ver respostas'}</button>
           <button class="btn btn-g" onclick="abrirConversa('${i.card_id}')"><i class="ti ti-messages"></i> conversa</button>
-          ${feita?'':`<button class="btn btn-p" onclick="inTranscrita('${i.card_id}')"><i class="ti ti-check"></i> Inscrito</button>`}
+          ${feita || i.status==='nao_qualificado' ?'':`<button class="btn btn-p" onclick="inTranscrita('${i.card_id}')"><i class="ti ti-check"></i> Inscrito</button>`}
         </span>
       </div>
       ${aberta ? inFicha(i) : ''}

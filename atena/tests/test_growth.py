@@ -307,9 +307,11 @@ check('"gtm":' not in decodificado and "gtm.js" not in decodificado
       and 'gtag("config", GADS)' in decodificado,
       "LP carrega gtag do Google Ads (vinculador); GTM não — vem do <head> do site (GTM4WP), sem duplicar")
 _e2 = decodificado[decodificado.index('formE2.addEventListener'):]
-check(_e2.index('send_to: CFG.gads_conversao') < _e2.index('fetch(CFG.webhook_inscricao')
+check(_e2.index('if (nao.length)') < _e2.index('fbq("track", "InitiateCheckout"')
+      < _e2.index('send_to: CFG.gads_conversao') < _e2.index('enviar("/thank-you-page-lp/")')
       and "transaction_id: LEAD.event_id" in _e2,
-      "conversão Google Ads sai só na etapa 2 concluída, com transaction_id = event_id (dedup)")
+      "conversão (Pixel + Google Ads) só na etapa 2 qualificada — o desvio do Não vem antes —"
+      " com transaction_id = event_id (dedup)")
 check(ponte.render(g5, FakeOnt(), "FEQ-9999") is None, "curso fora do cursos_metas não renderiza")
 
 # --- payload do bridge-logic ({whatsapp, curso_id}) é aceito ---------------------

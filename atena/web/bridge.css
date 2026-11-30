@@ -542,6 +542,15 @@ div:has(> #busca-feq) { display: none !important; }
   letter-spacing: -0.02em; color: var(--tinta); }
 .decl-det { display: block; font-size: .8rem; color: var(--fraco); margin-top: .15rem; }
 .decl-erro { margin-top: .5rem; }
+/* Sim/Não (30/11/2026): o Não tem o MESMO peso visual do Sim — esconder ou apagar a
+   saída seria padrão obscuro, e a resposta honesta é o que torna a qualificação útil.
+   Marcado, o Não fica com borda de alerta (não vermelho de erro: não é erro). */
+.decl-sn .decl { justify-content: flex-start; }
+.decl-largo { grid-column: 1 / -1; }
+.decl-nao:has(input:checked) { border-color: var(--erro); background: var(--papel); }
+.decl-nao input:checked { background-color: var(--erro); border-color: var(--erro); }
+.decl-aviso { margin-top: .6rem; font-size: .85rem; color: var(--leitura);
+  border-left: 4px solid var(--erro); padding-left: .8rem; line-height: 1.5; }
 .decl-nota { margin-top: .6rem; }
 .e2-privacidade { margin-top: 2rem; font-size: .78rem; color: var(--fraco);
   border-left: 4px solid var(--apoio); padding-left: 1rem; }

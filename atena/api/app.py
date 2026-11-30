@@ -551,7 +551,9 @@ def _verif_elegiveis(horas=None, agora=None):
     fora = []
     for p in GRW.verificacoes_pendentes():
         insc = GRW.get_inscricao(p["card_id"])
-        if insc and insc["status"] == "recebida":
+        # recebida: a bola está com a gente · nao_qualificado: respondeu NÃO na etapa 2,
+        # não há o que verificar nem a quem perguntar "teve dificuldade?"
+        if insc and insc["status"] in ("recebida", "nao_qualificado"):
             continue
         try:
             idade = (agora - datetime.datetime.fromisoformat(p["ultimo_checkout"])).total_seconds() / 3600
@@ -654,8 +656,10 @@ _ROTULO_FICHA = {
     "situacao": "Situação", "empresa": "Empresa", "cargo": "Cargo",
     "experiencia_anos": "Experiência (anos)",
     "forma_pagamento": "Forma de pagamento", "comprovante_em": "Comprovante em nome de",
-    "decl_requisito": "Requisito (confirmou)", "decl_modalidade": "Modalidade e datas (confirmou)",
-    "decl_boleto": "Primeiro boleto (ciente)",
+    # Sim guarda a frase; Não guarda "NÃO: <frase>" (ponte.NAO_PREFIXO) — por isso o
+    # rótulo é neutro: "(confirmou)" mentiria numa ficha não qualificada.
+    "decl_requisito": "Requisito", "decl_modalidade": "Modalidade e datas",
+    "decl_boleto": "Primeiro boleto",
 }
 # Ordem de leitura para quem vai TRANSCREVER: a mesma do formulário da Extecamp.
 # Um dict solto obrigaria o agente a caçar campo por campo na tela.
@@ -2606,12 +2610,14 @@ def webhook_inscricao():
     r = ponte.processar_etapa2(dados, EST, GRW, ADS, ING, ont=_ont())
     # pré-inscrição aprovada: template com o link do formulário completo (spec 17 §7c),
     # em thread — a chamada à Meta não pode segurar o redirecionamento do lead
-    if r.get("ok"):
+    # quem respondeu NÃO a algum ponto (qualificado=False) não recebe nada automático
+    qualificado = r.get("ok") and r.get("qualificado", True)
+    if qualificado:
         threading.Thread(target=_avisar_pre_inscricao, args=(r["card_id"],), daemon=True).start()
     # spec 21: com INSCRICAO_AUTO=1 o robô inscreve na hora — mas só uma ficha COM
     # dados de matrícula. A etapa 2 virou pré-inscrição (26/11/2026: só confirmações,
     # sem CPF/endereço); quem formaliza é o consultor. Sem CPF, o robô nem tenta.
-    if r.get("ok") and dados.get("cpf") and os.environ.get("INSCRICAO_AUTO") == "1":
+    if qualificado and dados.get("cpf") and os.environ.get("INSCRICAO_AUTO") == "1":
         threading.Thread(target=_inscrever_extecamp, args=(r["card_id"], True), daemon=True).start()
     return jsonify(r), (200 if r.get("ok") else 400), _CORS_LP
 

@@ -559,17 +559,35 @@ def _declaracoes(c):
     return out
 
 
+# Resposta negativa: o valor começa com NAO_PREFIXO e carrega a frase recusada, para a
+# ficha guardar exatamente o que a pessoa negou. Quem recusa qualquer ponto NÃO é
+# qualificado (30/11/2026): sem Pixel, sem CAPI, sem Pré-Inscrito (processar_etapa2).
+NAO_PREFIXO = "NÃO: "
+NAO_PAGAMENTO = NAO_PREFIXO + "nenhuma das formas de pagamento serve para mim agora"
+DECL_CHAVES = ("decl_requisito", "forma_pagamento", "decl_modalidade", "decl_boleto")
+_AVISO_NAO = ("Tudo bem. Com esta resposta a pré-inscrição não segue — ao enviar, "
+              "mostramos o que dá para fazer.")
+
+
+def recusados(dados):
+    """Pontos da etapa 2 que a pessoa respondeu NÃO, na ordem do formulário."""
+    return [k for k in DECL_CHAVES
+            if (dados.get(k) or "").strip().upper().startswith(NAO_PREFIXO.strip())]
+
+
 def _etapa2_html(c):
-    """Etapa 2 = qualificação (desde 26/11/2026): o lead confirma, ponto a ponto, que
-    atende ao requisito e aceita valor, modalidade/datas e data do boleto. Substituiu
-    a ficha de dados (CPF, endereço...) — os dados da matrícula agora são colhidos
-    pelo consultor, que formaliza a inscrição na Extecamp. O `value` de cada checkbox
-    é a própria frase: a pré-inscrição guarda o texto exato que a pessoa declarou."""
+    """Etapa 2 = qualificação: cada ponto é uma pergunta de Sim ou Não, nada
+    pré-marcado (30/11/2026). Antes eram checkboxes obrigatórios: quem não se
+    encaixava só tinha a saída de fechar a página, e a resposta "não" se perdia.
+    Agora o "não" é uma resposta registrada, que desqualifica sem disparar a
+    conversão. O `value` do Sim é a própria frase (a ficha guarda o texto exato
+    declarado); o do Não, a mesma frase com o prefixo NAO_PREFIXO."""
     blocos = []
     for i, (k, titulo, frase) in enumerate(_declaracoes(c), 1):
         erro = f'<p id="erro-{k}" class="erro decl-erro hidden">' + (
-            "Escolha a forma de pagamento para continuar." if k == "forma_pagamento"
-            else "Marque esta confirmação para continuar.") + "</p>"
+            "Escolha uma das opções para continuar." if k == "forma_pagamento"
+            else "Responda Sim ou Não para continuar.") + "</p>"
+        aviso = f'<p class="decl-aviso hidden" role="status">{_esc(_AVISO_NAO)}</p>'
         if k == "forma_pagamento":
             opcoes = "".join(
                 f'<label class="decl decl-opcao"><input type="radio" name="forma_pagamento" '
@@ -577,6 +595,11 @@ def _etapa2_html(c):
                 f'<span class="decl-txt"><strong>{_esc(t)}</strong>'
                 f'<span class="decl-det">{_esc(d)}</span></span></label>'
                 for v, t, d in _opcoes_pagamento(c))
+            opcoes += (f'<label class="decl decl-opcao decl-nao decl-largo"><input type="radio" '
+                       f'name="forma_pagamento" value="{_attr(NAO_PAGAMENTO)}" '
+                       f'aria-describedby="erro-{k}"><span class="decl-txt"><strong>'
+                       f'Nenhuma serve para mim agora</strong><span class="decl-det">não estou '
+                       f'de acordo com o valor ou as formas de pagamento</span></span></label>')
             p = (c or {}).get("plano") or {}
             nota = (f'<p class="decl-det decl-nota">Mais a taxa de inscrição de '
                     f'{_moeda(p["taxa"])}' + (f' ({_esc(p["taxa_meios"])})' if p.get("taxa_meios")
@@ -584,12 +607,17 @@ def _etapa2_html(c):
             corpo = (f'<p class="decl-intro">{_esc(frase)}</p>'
                      f'<div class="decl-opcoes">{opcoes}</div>{nota}')
         else:
-            corpo = (f'<label class="decl"><input type="checkbox" name="{k}" '
+            corpo = (f'<p class="decl-intro" id="frase-{k}">{_esc(frase)}</p>'
+                     f'<div class="decl-opcoes decl-sn" role="radiogroup" aria-labelledby="frase-{k}">'
+                     f'<label class="decl decl-opcao"><input type="radio" name="{k}" '
                      f'value="{_attr(frase)}" required aria-describedby="erro-{k}">'
-                     f'<span class="decl-txt">{_esc(frase)}</span></label>')
+                     f'<span class="decl-txt"><strong>Sim</strong></span></label>'
+                     f'<label class="decl decl-opcao decl-nao"><input type="radio" name="{k}" '
+                     f'value="{_attr(NAO_PREFIXO + frase)}" aria-describedby="erro-{k}">'
+                     f'<span class="decl-txt"><strong>Não</strong></span></label></div>')
         blocos.append(f'<fieldset data-decl="{k}">'
                       f'<legend class="e2-legenda"><span class="decl-n">{i}</span>{titulo}</legend>'
-                      f'{corpo}{erro}</fieldset>')
+                      f'{corpo}{aviso}{erro}</fieldset>')
     return "\n".join(blocos)
 
 
@@ -1438,6 +1466,99 @@ def pagina_obrigado_html():
         # pageview que o GTM observa é o do próprio carregamento da página
 
 
+ORIENTACAO_SLUG = "lp-pre-inscricao-orientacao"
+# Um caminho por ponto recusado (a chave vem na URL: ?m=requisito,valor). Nada de
+# promessa que a ontologia não sustenta (desconto, turma nova com data): só o que é
+# verdade para qualquer curso — falar com um consultor, ver outros cursos.
+_ORIENTACAO_MOTIVOS = (
+    ("requisito", "Requisito do curso",
+     "Este curso pede uma formação que você ainda não tem. Há cursos da Extensão FEQ "
+     "com outros requisitos — vale dar uma olhada na lista."),
+    ("valor", "Investimento",
+     "O valor ou as formas de pagamento não couberam agora? Um consultor explica as "
+     "condições disponíveis e avisa quando houver campanha."),
+    ("modalidade", "Modalidade e datas",
+     "As datas ou o formato não encaixam na sua rotina? Fale com a gente: avisamos "
+     "quando abrir uma turma que combine com você."),
+    ("boleto", "Primeiro boleto",
+     "A data do primeiro boleto não funciona para você? Um consultor explica como o "
+     "pagamento é organizado."),
+)
+
+
+def pagina_orientacao_html():
+    """/lp-pre-inscricao-orientacao/ — para quem respondeu NÃO a algum ponto da etapa 2
+    (30/11/2026). NÃO é conversão: sem Pixel, sem gtag e sem o <noscript> do GTM que a
+    página de obrigado tem, e o slug não começa com "thank-you-page" (o gatilho de
+    conversão do GTM observa esse prefixo). O GTM do <head> do site carrega como em
+    qualquer página — PageView genérico, não evento de inscrição.
+
+    O tom é de orientação, não de recusa: a pessoa foi honesta e o contato dela vale
+    (é lead de outro curso, de outra turma, de outra condição)."""
+    logo = os.environ.get("GROWTH_LOGO_URL") or LOGO_URL_DEFAULT
+    wa = re.sub(r"\D", "", os.environ.get("GROWTH_WA_NUMERO", WA_NUMERO_DEFAULT))
+    oi = "Olá! Respondi a pré-inscrição de um curso e quero conversar sobre as condições."
+    wa_link = f"https://wa.me/{wa}?text={oi.replace(' ', '%20')}"
+    motivos = "".join(
+        f'<div class="mot" id="mot-{k}" hidden><strong>{_esc(t)}</strong><span>{_esc(txt)}</span></div>'
+        for k, t, txt in _ORIENTACAO_MOTIVOS)
+    js = ('(function(){var q=new URLSearchParams(location.search).get("m")||"";var n=0;'
+          'q.split(",").forEach(function(k){var e=document.getElementById("mot-"+k);'
+          'if(e){e.hidden=false;n++;}});if(!n){var g=document.getElementById("mot-geral");'
+          'if(g)g.hidden=false;}var v=document.getElementById("voltar");if(v)'
+          'v.addEventListener("click",function(ev){ev.preventDefault();history.back();});})();')
+    b64 = base64.b64encode(js.encode()).decode()
+    return (
+        '<style>\n'
+        '.page-header, .pre-content { display: none !important; }\n'
+        '#site-header, #header-container, .mob-menu-header-holder,\n'
+        '.mobmenu-panel { display: none !important; }\n'
+        '#main.clearfix, #container.row-inner, #content,\n'
+        'article.page.type-page, .entry-content.clearfix {\n'
+        '  max-width: none !important; width: 100% !important; margin: 0 !important;\n'
+        '  padding: 0 !important; border: none !important; box-shadow: none !important;\n'
+        '  background: transparent !important;\n'
+        '}\n'
+        '.lp-orient { min-height: 100vh; display: flex; align-items: center; justify-content: center;\n'
+        '  flex-direction: column; text-align: center; background: #FFFFFF; color: #094567;\n'
+        '  padding: 3rem 1.5rem; font-family: Montserrat, "Helvetica Neue", Arial, sans-serif; }\n'
+        '.lp-orient img { height: 36px; margin-bottom: 2.5rem; }\n'
+        '.lp-orient h1 { font-size: 1.6rem; font-weight: 800; color: #065BAA;\n'
+        '  letter-spacing: -0.03em; margin: 0 0 .75rem; }\n'
+        '.lp-orient .sub { color: rgba(9,69,103,.72); max-width: 32rem; line-height: 1.6; margin: 0; }\n'
+        '.lp-orient .mots { width: 100%; max-width: 32rem; margin: 2rem 0 0; text-align: left; }\n'
+        '.lp-orient .mot { border-left: 4px solid #19ABB5; padding: .2rem 0 .2rem 1rem; margin-bottom: 1.25rem; }\n'
+        '.lp-orient .mot strong { display: block; font-size: .75rem; text-transform: uppercase;\n'
+        '  letter-spacing: .12em; margin-bottom: .25rem; }\n'
+        '.lp-orient .mot span { line-height: 1.55; color: rgba(9,69,103,.85); }\n'
+        '.lp-orient .acoes { display: flex; flex-direction: column; gap: .75rem; width: 100%;\n'
+        '  max-width: 22rem; margin-top: 1.5rem; }\n'
+        '.lp-orient .acoes a { display: block; padding: .95rem 1.25rem; font-weight: 700;\n'
+        '  text-decoration: none; border: 2px solid #094567; color: #094567; }\n'
+        '.lp-orient .acoes a.prim { background: #094567; color: #FFFFFF; }\n'
+        '.lp-orient .voltar { margin-top: 1.5rem; font-size: .85rem; color: rgba(9,69,103,.68); }\n'
+        '.lp-orient .voltar a { color: #094567; font-weight: 700; }\n'
+        '</style>\n'
+        '<div class="lp-orient">\n'
+        f'  <img src="{logo}" alt="FEQ Unicamp">\n'
+        '  <h1>Obrigado pelas respostas</h1>\n'
+        '  <p class="sub">Pelo que você respondeu, esta turma não se encaixa no seu momento '
+        '— e tudo bem. Veja o que dá para fazer:</p>\n'
+        f'  <div class="mots">{motivos}'
+        '<div class="mot" id="mot-geral" hidden><strong>Próximos passos</strong><span>Um '
+        'consultor pode tirar suas dúvidas e indicar o curso ou a turma que combinam com '
+        'você.</span></div></div>\n'
+        '  <div class="acoes">\n'
+        f'    <a class="prim" href="{_attr(wa_link)}" target="_blank" rel="noopener">Falar com um consultor no WhatsApp</a>\n'
+        '    <a href="/#cursos">Ver outros cursos</a>\n'
+        '  </div>\n'
+        '  <p class="voltar">Respondeu algo por engano? <a id="voltar" href="/">Voltar e revisar</a></p>\n'
+        '</div>\n'
+        f'<script>(function(){{var s=document.createElement("script");s.textContent=atob("{b64}");'
+        'document.body.appendChild(s);})();</script>'
+    )
+
+
 HOME_MARCA = "<!-- FEQ-CARDS-CURSOS"   # marcador do bloco que o deploy substitui
 
 
@@ -1805,8 +1926,19 @@ def processar_etapa2(dados, est, g, ads, ing, ont=None):
             return {"ok": False, "motivo": r.get("motivo", "ingestão falhou")}
         card_id = r["card_id"]
     ficha = {c: (dados.get(c) or "").strip()[:500] for c in CAMPOS_ETAPA2 if dados.get(c)}
-    g.add_inscricao(card_id, curso, alvo.get("turma") or "",
-                    json.dumps(ficha, ensure_ascii=False))
+    iid = g.add_inscricao(card_id, curso, alvo.get("turma") or "",
+                          json.dumps(ficha, ensure_ascii=False))
+    nao = recusados(dados)
+    if nao:
+        # Respondeu NÃO a algum ponto: não é pré-inscrição. Nada de InitiateCheckout
+        # (o navegador também não dispara o Pixel), nada de Pré-Inscrito nem de
+        # template; a régua de recuperação pula este status. A ficha fica, com o que
+        # foi recusado, para o consultor ver na aba Pré-inscritos (filtro próprio).
+        g.set_inscricao_status(iid, "nao_qualificado")
+        if est:
+            est.log_acao("ponte", f"etapa 2 sem qualificação ({curso}): recusou "
+                                  f"{', '.join(nao)}", card_id)
+        return {"ok": True, "card_id": card_id, "qualificado": False, "recusados": nao}
     contexto = {k: dados.get(k) for k in ("fbp", "fbc", "ip", "ua", "url") if dados.get(k)}
     funil.registrar(g, ads, est, card_id, "inicio_inscricao",
                     curso=curso, event_id=eid, contexto=contexto)
@@ -1821,7 +1953,7 @@ def processar_etapa2(dados, est, g, ads, ing, ont=None):
             est.upsert_lead(card_id, fase="Pré-Inscrito")
         est.log_acao("ponte", f"pré-inscrição qualificada recebida ({curso}) — fase "
                               f"Pré-Inscrito", card_id)
-    return {"ok": True, "card_id": card_id, "event_id": eid}
+    return {"ok": True, "card_id": card_id, "event_id": eid, "qualificado": True}
 
 
 def params_pre_inscricao(c, lead, ficha=None, captavel=None):

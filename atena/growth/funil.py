@@ -252,6 +252,11 @@ def recuperar(g, est, ont, wa, agora=None):
         insc = g.get_inscricao(p["card_id"])
         if insc and insc["status"] == "recebida":
             continue
+        # Respondeu NÃO na qualificação: já disse que a turma não cabe. "Precisa de
+        # ajuda para concluir?" seria insistência; o caminho dele é a página de
+        # orientação (WhatsApp, lista de espera, outros cursos).
+        if insc and insc["status"] == "nao_qualificado":
+            continue
         # Cadência DORMENTE não é retomada. O corte é sobre a última atividade (último
         # toque, ou o checkout se nunca houve toque), não sobre a idade do checkout:
         #   • nunca tocado e checkout velho  -> backlog frio, não acordar

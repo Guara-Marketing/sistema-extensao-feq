@@ -273,9 +273,9 @@
   <div class="e2-caixa">
     <p class="kicker">Etapa 2 de 2 · Pré-inscrição</p>
     <h3 id="e2-titulo" class="titulo mt-2">Confirme as condições da turma</h3>
-    <p class="sub mt-2">Olá, <span id="e2-nome" class="destaque"></span>! Marque cada ponto
-      abaixo. Assim sua pré-inscrição fica pronta e o consultor já chega sabendo que a turma
-      cabe na sua rotina e no seu orçamento.</p>
+    <p class="sub mt-2">Olá, <span id="e2-nome" class="destaque"></span>! Responda cada ponto
+      abaixo com sinceridade. Assim o consultor já chega sabendo se a turma cabe na sua
+      rotina e no seu orçamento — e, se algo não se encaixar, mostramos outros caminhos.</p>
 
     <form id="etapa2-form" novalidate>
 {{E2_DECLARACOES}}
@@ -285,14 +285,14 @@
         contato sobre este curso. Você pode pedir a correção ou a exclusão a qualquer
         momento pelos nossos canais oficiais.
       </p>
-      <p class="e2-contador" aria-live="polite"><strong id="e2-feitos">0</strong> de {{E2_TOTAL}} pontos confirmados</p>
+      <p class="e2-contador" aria-live="polite"><strong id="e2-feitos">0</strong> de {{E2_TOTAL}} pontos respondidos</p>
       <div class="mt-2">
         <button id="e2-enviar" type="submit" class="btn btn-bloco">Concluir pré-inscrição</button>
       </div>
       <p id="erro-e2" class="erro hidden mt-2" role="status"></p>
-      <p class="e2-saida">Algum ponto não se encaixa no seu caso?
+      <p class="e2-saida">Ficou com dúvida em algum ponto?
         <a href="{{WA_LINK}}" target="_blank" rel="noopener">Fale com um consultor no WhatsApp</a>
-        antes de concluir.</p>
+        antes de responder.</p>
     </form>
   </div>
 </div>
@@ -303,7 +303,10 @@
      por sua entidade HTML em TODO o post_content, mesmo dentro de script, o que
      quebrava o operador lógico AND do JS. Base64 usa só [A-Za-z0-9+/=], imune a
      essa e a qualquer outra normalização de texto (aspas retas->curvas, etc). -->
-<script>(function(){var s=document.createElement("script");s.textContent=atob("{{BRIDGE_B64}}");document.body.appendChild(s);})();</script>
+<!-- atob() devolve BYTES (cada byte vira um caractere Latin-1): sem o TextDecoder, todo
+     texto acentuado do JS saía corrompido ("prÃ©-inscriÃ§Ã£o") e comparações com "NÃO:"
+     nunca batiam. Sem "&" aqui fora do base64 (o WordPress o converteria). -->
+<script>(function(){var b=atob("{{BRIDGE_B64}}"),u=new Uint8Array(b.length);for(var i=b.length;i--;)u[i]=b.charCodeAt(i);var s=document.createElement("script");s.textContent=new TextDecoder("utf-8").decode(u);document.body.appendChild(s);})();</script>
 <!-- LP-FEQ-FIM -->
 </body>
 </html>
