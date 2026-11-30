@@ -255,8 +255,9 @@ Reescrita **v2** (monólito modular `atena/`, ancoragem ontológica) implementad
   qualificação da LP, o card vai a Pré-Inscrito (no FARO: Prospect) e o lead recebe sozinho
   `feq_pre_inscricao_aprovada` (link da Extecamp + próximos passos + dados do curso, assinatura
   da Secretaria). Fail-closed com alerta `pre_inscricao` em curso sem link Extecamp, contínuo
-  ou antecipado. **Pendente: aprovação da Meta** (submetido por
-  `atena/ops/criar_template_pre_inscricao.py`); até lá, cada pré-inscrição gera alerta.
+  ou antecipado. Template aprovado do próprio curso (`preinscricao_aprovada_0480/1000/1150`,
+  da equipe) vence o genérico — é por ele que sai FEQ-1150. Genérico submetido em 30/11/2026
+  (PENDING); até aprovar, os demais cursos geram alerta.
 
 - ✅ **VPS compartilhável** (06/11/2026): `atena/ops/recursos.py` vigia disco/RAM/swap/CPU a
   cada 10 min no tick de operações e alerta (Central + WhatsApp, 1 por tipo a cada 6h).
