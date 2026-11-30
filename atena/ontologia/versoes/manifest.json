@@ -145,5 +145,12 @@
     "autor": "vitor",
     "motivo": "taxa de inscrição R$ 24,00 em extensão e difusão FEQ",
     "pre_imagem": "catalogo_pre_v0021_1795808085.jsonld"
+  },
+  {
+    "versao": "v0022",
+    "ts": "2026-11-30T10:55:19",
+    "autor": "vitor",
+    "motivo": "FEQ-1000: link público da Extecamp abriu, sai urlInscricaoLead",
+    "pre_imagem": "catalogo_pre_v0022_1796046919.jsonld"
   }
 ]

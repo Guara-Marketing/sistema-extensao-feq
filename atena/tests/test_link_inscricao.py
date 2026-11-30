@@ -109,14 +109,17 @@ check(alvo["curso"] == "FEQ-0480" and alvo["correto"] == CERTO,
 
 print(f"\n{ok}/{ok} passaram.")
 
-# 06/10/2026 — FEQ-1000/019: oferecimento declarado, mas o link público da Extecamp
-# ainda não abre. `urlInscricaoLead` faz o agente mandar a NOSSA LP só nesse curso.
+# `urlInscricaoLead`: com o oferecimento declarado mas o link público da Extecamp fechado,
+# o agente manda a NOSSA LP só nesse curso (FEQ-0331 desde 16/11/2026). FEQ-1000/019 usou o
+# campo de 06/10 a 30/11/2026; o link abriu e o campo saiu (ops/link_extecamp_abriu.py).
 from atena.ontologia.servico import Ontologia as _O
 _o = _O()
-_lp = "https://cursos-extensao.feq.unicamp.br/inscricao-feq-1000/"
-check(_o.curso("FEQ-1000")["url_inscricao"] == _lp and _o.curso("FEQ-1000")["url_extecamp"].endswith("/FEQ-1000/019"),
-      "FEQ-1000: o link que o agente manda é a LP; o da Extecamp (turma 019) segue registrado")
+_lp = "https://cursos-extensao.feq.unicamp.br/inscricao-feq-0331/"
+check(_o.curso("FEQ-0331")["url_inscricao"] == _lp,
+      "FEQ-0331: o link que o agente manda é a LP")
+check(_o.curso("FEQ-1000")["url_inscricao"].endswith("/curso/inscricao/FEQ-1000/019"),
+      "FEQ-1000: link da Extecamp abriu, o agente volta a mandá-lo")
 check(_o.curso("FEQ-0480")["url_inscricao"].endswith("/curso/inscricao/FEQ-0480/009"),
       "curso sem urlInscricaoLead continua mandando o link da Extecamp")
-check(revisar_estrutural("FEQ-1000", f"Aqui está o link: {_lp}", _o)["aprovado"],
-      "Revisor aceita a LP como link legítimo do FEQ-1000")
+check(revisar_estrutural("FEQ-0331", f"Aqui está o link: {_lp}", _o)["aprovado"],
+      "Revisor aceita a LP como link legítimo do FEQ-0331")

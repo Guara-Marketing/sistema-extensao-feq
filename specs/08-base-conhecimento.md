@@ -180,8 +180,9 @@ Extecamp. O Injetor ainda não edita esse campo (mudança direta no catálogo, v
   13/03/2027–11/11/2028. O link `…/curso/inscricao/FEQ-1000/019` ainda redirecionava para a home
   da Extecamp, então `urlInscricaoLead` aponta para a LP
   `https://cursos-extensao.feq.unicamp.br/inscricao-feq-1000/` (slug perene; a LP antiga
-  `inscricao-feq-1000-018` é espelhada com o mesmo conteúdo). **Pendência:** quando a
-  Extecamp abrir o link, remover o campo.
+  `inscricao-feq-1000-018` é espelhada com o mesmo conteúdo). **Resolvido em 30/11/2026:** o
+  link abriu e o campo saiu (`atena/ops/link_extecamp_abriu.py FEQ-1000 --aplicar`, local e
+  VPS) — o agente voltou a mandar `…/curso/inscricao/FEQ-1000/019`.
 - **FEQ-0331, nova turma (Sávio)** (16/11/2026): inscrições até 11/02/2027, aulas
   26/02/2027–01/08/2027. A Extecamp ainda não tem turma nem link, então só as datas mudaram
   (prorrogação no Injetor — turma e `urlExtecamp` seguem na 004) e `urlInscricaoLead` aponta

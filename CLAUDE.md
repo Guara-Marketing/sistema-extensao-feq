@@ -304,10 +304,8 @@ Reescrita **v2** (monólito modular `atena/`, ancoragem ontológica) implementad
 - FEQ-0499: turma 006 aberta no ADM Cursos, aguardando abrir o link público de inscrição.
   Quando sair: `POST /api/injetor/oferecimento` (turma + URL) — atualiza `cursos_metas` e
   republica a LP num passo só.
-- **FEQ-1000 turma 019** (06/10/2026): declarada com inscrições até 13/02/2027, mas o link
-  público da Extecamp (`/FEQ-1000/019`) ainda não abre. O agente manda a LP
-  (`urlInscricaoLead`, `specs/08`); quando o link abrir, remover esse campo do catálogo de
-  produção. A LP antiga `inscricao-feq-1000-018` é espelho da nova.
+- ✅ **FEQ-1000 turma 019**: o link público da Extecamp abriu; `urlInscricaoLead` removido em
+  30/11/2026 (`atena/ops/link_extecamp_abriu.py`, serve para o FEQ-0331 quando o link dele sair).
 - **FEQ-0331 nova turma** (16/11/2026): inscrições até 11/02/2027, aulas 26/02–01/08/2027,
   sem turma/link na Extecamp ainda. Agente manda a LP (`urlInscricaoLead`); fichas ficam
   pendentes no robô. Quando o link sair: `/api/injetor/oferecimento`, remover o campo e
