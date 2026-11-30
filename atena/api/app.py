@@ -800,9 +800,42 @@ def _avisar_pre_inscricao(card_id):
     if lead.get("optout"):
         return falhou("lead pediu para não receber mensagens")
     st = WA.templates_status()
-    if st is not None and st.get(TPL_PRE_INSCRICAO) != "APPROVED":
-        return falhou(f"template {TPL_PRE_INSCRICAO} ainda não aprovado na Meta")
-    ficha = GRW.get_inscricao(card_id) or {}
+    # template do PRÓPRIO curso, escrito pela equipe e aprovado na Meta, vence o genérico
+    # (30/11/2026: preinscricao_aprovada_0480/1000/1150). Só leva o primeiro nome ({{1}});
+    # o resto do texto é responsabilidade de quem o escreveu — inclusive FEQ-1150 (contínuo),
+    # que o genérico recusa.
+    especifico = "preinscricao_aprovada_" + curso.split("-")[-1]
+    if st and st.get(especifico) == "APPROVED":
+        primeiro = (lead.get("nome") or "").split()
+        if not primeiro:
+            return falhou("lead sem nome para o template")
+        corpo = next((c.get("text") or "" for t in (WA.templates_listar() or [])
+                      if t.get("name") == especifico
+                      for c in t.get("components", []) if c.get("type") == "BODY"), "")
+        tpl, params, corpo = especifico, [primeiro[0].capitalize()], corpo
+    else:
+        if st is not None and st.get(TPL_PRE_INSCRICAO) != "APPROVED":
+            return falhou(f"template {TPL_PRE_INSCRICAO} ainda não aprovado na Meta")
+        tpl, params, corpo = TPL_PRE_INSCRICAO, None, CORPO_PRE_INSCRICAO
+    if params is None:
+        r = _pre_inscricao_generico(lead, curso)
+        if isinstance(r, str):
+            return falhou(r)
+        params = r
+    r = WA.enviar_template(lead["telefone"], tpl, params=params)
+    if not r.get("ok"):
+        return falhou(f"envio recusado ({r.get('status')}: {str(r.get('erro') or r.get('motivo') or '')[:120]})")
+    # o texto inteiro vai para a conversa: o consultor vê exatamente o que o lead leu
+    EST.add_conversa(card_id, "agente", preencher_template(corpo, params) or f"[template {tpl}]",
+                     wamid=r.get("wamid"), status="enviado", autor="template",
+                     destino=lead["telefone"])
+    EST.log_acao("sistema", f"pré-inscrição aprovada enviada ({tpl})", card_id)
+    return r
+
+
+def _pre_inscricao_generico(lead, curso):
+    """Variáveis do template genérico, ou o motivo (str) de não poder enviá-lo."""
+    ficha = GRW.get_inscricao(lead["card_id"]) or {}
     try:
         dados = json.loads(ficha.get("dados_json") or "{}")
     except ValueError:
@@ -813,17 +846,7 @@ def _avisar_pre_inscricao(card_id):
     except Exception:
         c, cap = None, {}
     params, motivo = ponte.params_pre_inscricao(c, lead, dados, cap)
-    if params is None:
-        return falhou(motivo)
-    r = WA.enviar_template(lead["telefone"], TPL_PRE_INSCRICAO, params=params)
-    if not r.get("ok"):
-        return falhou(f"envio recusado ({r.get('status')}: {str(r.get('erro') or r.get('motivo') or '')[:120]})")
-    # o texto inteiro vai para a conversa: o consultor vê exatamente o que o lead leu
-    EST.add_conversa(card_id, "agente", preencher_template(CORPO_PRE_INSCRICAO, params),
-                     wamid=r.get("wamid"), status="enviado", autor="template",
-                     destino=lead["telefone"])
-    EST.log_acao("sistema", f"pré-inscrição aprovada enviada ({TPL_PRE_INSCRICAO})", card_id)
-    return r
+    return motivo if params is None else params
 
 
 # ------------------------------------------- Robô de inscrição na Extecamp (spec 21)

@@ -156,6 +156,30 @@ def test_sem_aprovacao_nao_envia_e_alerta():
     assert "pre_inscricao" not in A.ALERTAS_FORA_DA_CAIXA
 
 
+def test_template_do_curso_vence_o_generico():
+    """FEQ-1150 (contínuo) é recusado pelo genérico, mas tem template próprio aprovado:
+    vai por ele, só com o primeiro nome."""
+    A.EST.upsert_lead("cont1", nome="joão pedro", telefone="+5519997771004",
+                      curso="FEQ-1150", fase="Pré-Inscrito")
+    corpo = "Oi, {{1}}! Sua pré-inscrição no curso Processos sob Controle foi aprovada!"
+    enviados = []
+    o_st, o_ls, o_env = A.WA.templates_status, A.WA.templates_listar, A.WA.enviar_template
+    A.WA.templates_status = lambda forcar=False: {"preinscricao_aprovada_1150": "APPROVED",
+                                                 TPL_PRE_INSCRICAO: "PENDING"}
+    A.WA.templates_listar = lambda forcar=False: [{"name": "preinscricao_aprovada_1150",
+        "components": [{"type": "BODY", "text": corpo}]}]
+    A.WA.enviar_template = lambda tel, nome, params=None, **k: (
+        enviados.append((nome, params)) or {"ok": True, "wamid": "w1"})
+    try:
+        r = A._avisar_pre_inscricao("cont1")
+    finally:
+        A.WA.templates_status, A.WA.templates_listar, A.WA.enviar_template = o_st, o_ls, o_env
+    assert r.get("ok"), r
+    assert enviados == [("preinscricao_aprovada_1150", ["João"])], enviados
+    msg = [m for m in A.EST.historico("cont1") if m.get("autor") == "template"][-1]["texto"]
+    assert msg.startswith("Oi, João!"), msg
+
+
 def test_optout_nao_recebe():
     A.EST.upsert_lead("optx", nome="Opt Out", telefone="+5519997771003",
                       curso="FEQ-0480", fase="Pré-Inscrito")

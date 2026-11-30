@@ -372,6 +372,11 @@ para o consultor falar com o lead quando:
   captação antecipada ou é de outro instituto (a assinatura é da FEQ);
 - alguma variável sairia vazia, ou o texto preenchido passaria de 1024 caracteres.
 
+**Template do próprio curso vence o genérico** (30/11/2026): se existe
+`preinscricao_aprovada_<número>` APPROVED na Meta (a equipe criou 0480, 1000 e 1150), é ele
+que sai, só com o primeiro nome em `{{1}}`. É assim que FEQ-1150 (contínuo, recusado pelo
+genérico) recebe a mensagem; o texto específico é responsabilidade de quem o escreveu.
+
 O texto enviado vai inteiro para a conversa (`autor = template`): o consultor vê o que
 o lead leu. Submissão: `python3 -m atena.ops.criar_template_pre_inscricao` (no VPS).
 Teste: `atena/tests/test_pre_inscricao.py`.
