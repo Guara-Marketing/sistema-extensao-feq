@@ -263,6 +263,14 @@ Reescrita **v2** (monólito modular `atena/`, ancoragem ontológica) implementad
 - ✅ **VPS compartilhável** (06/11/2026): `atena/ops/recursos.py` vigia disco/RAM/swap/CPU a
   cada 10 min no tick de operações e alerta (Central + WhatsApp, 1 por tipo a cada 6h).
   Regras para hospedar outro sistema na mesma VM: `atena/ops/GUIA_novo_sistema_no_vps.md`.
+  **01/12/2026: alerta `recurso_cpu` (carga 5,09).** Causa: o `aprova-post` reiniciava a cada 5 s
+  desde 24/11 (bundle sem `@electric-sql`), e a carga do BigQuery do Guará coincidiu com 70% de
+  steal da Oracle. Na Oracle ficam só Atena, guara-saas, site oficial e sementes. Foram para a
+  **VM Google 34.148.79.198** (e2-micro, Ubuntu 26.10, Python 3.12 em `/opt/python` via `uv`,
+  mesma chave `oracle-b.key`, usuário `ubuntu`): guara-performance, guara-rptn, os timers
+  `guara-*`, referenciador-ads e o aprova-post (desligado, quebrado). O Caddy da Oracle repassa
+  `guara.` e `referenciador.144.33.22.236.sslip.io` ao Google (Slack e links de clientes).
+  As cópias paradas na Oracle têm `MIGRADO_PARA_GOOGLE.txt`.
 
 ## 10. Riscos e pendências abertas
 
