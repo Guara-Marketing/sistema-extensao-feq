@@ -67,3 +67,7 @@ feq:fonteNotion a prov:Entity ;
 feq:fonteEco1100 a prov:Entity ;
     rdfs:label "eco-1100-landing.vercel.app + extecamp.unicamp.br (curso ECO-1100, Instituto de Economia)" ;
     feq:extraidoEm "2026-09-16"^^xsd:date .
+
+feq:fonteFca1300 a prov:Entity ;
+    rdfs:label "LP oficial do FCA-1300 (fca1300.extensaounicamp.com.br, aprovada por Vitor) — Gestão Tributária, Faculdade de Ciências Aplicadas" ;
+    feq:extraidoEm "2026-12-07"^^xsd:date .

@@ -1802,6 +1802,55 @@ def fragmento(html_completo):
     return m.group(1).strip() if m else html_completo
 
 
+# Cursos FORA da FEQ com landing page PRÓPRIA que posta neste webhook (spec 08 §
+# "Cursos fora da FEQ"). Não estão em `cursos_metas` — de propósito: isso os deixa fora
+# do deploy no WordPress, do Growth Engine e da coleta Extecamp (não temos acesso ao ADM
+# Cursos deles). O modal da LP leva direto ao formulário oficial; aqui só registramos o
+# lead (CRM + CAPI Lead com o event_id do Pixel) e devolvemos o destino.
+LPS_EXTERNAS = {"FCA-1300": {"fonte": "lp_fca1300"}}
+
+
+def processar_externa(dados, est, g, ads, ing, ont, curso, tel):
+    """Ramo da LP externa de `processar`. Mesmo contrato de retorno + `externa`/`novo`
+    (o app decide o 1º contato pelo WhatsApp só para card recém-criado)."""
+    c = ont.curso(curso) if ont else None
+    if not c:
+        return {"ok": False, "motivo": f"curso fora do catálogo: {curso}"}
+    eid = dados.get("event_id") or ""
+    if not _EVENT_ID_RE.match(eid):
+        eid = str(uuid.uuid4())
+    nome = (dados.get("nome") or "").strip()[:120]
+    utm = dados.get("utm") if isinstance(dados.get("utm"), dict) else {}
+    r = ing.ingest({"nome": nome, "telefone": tel, "curso": curso,
+                    "email": (dados.get("email") or "").strip(),
+                    "url": dados.get("url"), **utm,
+                    "consentimento": "true", "fonte": LPS_EXTERNAS[curso]["fonte"]})
+    if not r.get("ok"):
+        return {"ok": False, "motivo": r.get("motivo", "ingestão falhou")}
+    if est and nome and r.get("acao") == "atualizado" and \
+            (est.get_lead(r["card_id"]) or {}).get("nome") != nome:
+        est.set_lead(r["card_id"], nome=nome)
+        est.log_acao("ponte", f"nome atualizado pelo formulário da LP: {nome}", r["card_id"])
+    contexto = {k: dados.get(k) for k in ("fbp", "fbc", "ip", "ua", "url") if dados.get(k)}
+    try:
+        aberto = bool(ont.captavel(curso).get("captavel"))
+    except Exception:
+        aberto = True
+    # ciência do valor (opt-in do modal) fica na auditoria do card: é o que o lead aceitou
+    if est and dados.get("optin_ciencia_mensalidade"):
+        est.log_acao("ponte", "LP: declarou ciência de que é Formação de Especialistas com "
+                     "mensalidade no boleto (opt-in do modal)", r["card_id"])
+    tipo = "lp_externa" if aberto else "lista_espera"
+    # um Lead por pessoa e curso: quem reenvia o modal não vira conversão duplicada na Meta
+    if not any(e["tipo"] == tipo and e.get("curso") == curso for e in g.eventos(card_id=r["card_id"])):
+        funil.registrar(g, ads, est, r["card_id"], tipo, curso=curso, event_id=eid, contexto=contexto)
+    if dados.get("sessao_id"):
+        g.vincular_sessao(str(dados["sessao_id"])[:64], r["card_id"])
+    return {"ok": True, "card_id": r["card_id"], "event_id": eid, "aberto": aberto,
+            "externa": True, "novo": r.get("acao") != "atualizado",
+            "redirect": c.get("url_inscricao") or None}
+
+
 def processar(dados, est, g, ads, ing, ont=None):
     """Webhook da ponte (público — valida tudo). dados = JSON do navegador
     ({nome, whatsapp|telefone, curso_id|curso, event_id, sessao_id, fbp, fbc, url})
@@ -1811,6 +1860,8 @@ def processar(dados, est, g, ads, ing, ont=None):
     alvo = next((m for m in g.cursos() if m["curso"] == curso), None)
     if not 10 <= len(tel) <= 13:
         return {"ok": False, "motivo": "telefone inválido"}
+    if not alvo and curso in LPS_EXTERNAS:
+        return processar_externa(dados, est, g, ads, ing, ont, curso, tel)
     if not alvo:
         return {"ok": False, "motivo": f"curso desconhecido: {curso or '?'}"}
     eid = dados.get("event_id") or ""

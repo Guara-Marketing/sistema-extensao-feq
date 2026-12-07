@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestão Tributária · Unicamp</title>
+<meta name="description" content="Curso de Formação de Especialistas em Gestão Tributária da FCA Unicamp. A Reforma Tributária chegou. Prepare-se para ela.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script>
+/* Meta Pixel — ID definido em config.js (mesmo pixel das LPs da Extensão FEQ) */
+(function(){var id=(window.LP_CONFIG||{}).META_PIXEL_ID;if(!id||!/^\d+$/.test(id))return;
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init',id);fbq('track','PageView');})();
+</script>
+<style>
+:root{color-scheme:light;--blk:#0b0b0c;--bor:#7a1c26;--red:#b3283a;--ink:#0b0b0c;--soft:#5a5a5e;--line:#e3e3e6;--bg:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:clamp(30px,4vw,46px);font-weight:600}h2 b{font-weight:900;text-transform:uppercase}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,16px)}
+.band{padding:clamp(56px,7vw,104px) 0}.dark{background:var(--blk);color:#fff}
+.btn{font-family:inherit;display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:14px 28px;background:var(--bor);color:#fff;font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border:0;cursor:pointer}
+.btn:hover{background:var(--red)}.btn.w{background:#fff;color:var(--blk)}.btn.w:hover{background:#f0e6e7}
+.rule{height:2px;background:var(--red);border:0;margin:28px 0}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:rgba(11,11,12,.94);backdrop-filter:blur(8px);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:24px;min-height:68px}
+.top img{height:34px;width:auto}.top nav{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap}
+.top nav a{color:#d6d6da;text-decoration:none;font-size:14px;font-weight:500}.top nav a:hover{color:#fff}
+.top .btn{min-height:44px;padding:10px 20px;font-size:13px}
+@media(max-width:900px){.top nav{display:none}.top .btn{margin-left:auto}}
+@media(max-width:420px){.top img{height:26px}}
+</style>
+<header class="top"><div class="wrap">
+  <img src="img/logos_white.png" alt="Unicamp, ProEEC, Extecamp e FCA" onerror="this.outerHTML='<b style=&quot;letter-spacing:.08em;font-weight:900&quot;>UNICAMP · FCA</b>'">
+  <nav aria-label="Seções"><a href="#curso">O curso</a><a href="#modulos">Módulos</a><a href="#professores">Professores</a><a href="#investimento">Investimento</a><a href="#faq">Dúvidas</a></nav>
+  <a class="btn" href="#investimento" data-inscricao="topo">Inscreva-se</a>
+</div></header>
+
+<style>
+.hero{position:relative;background:var(--blk);color:#fff;overflow:hidden}
+.hero .ph{position:absolute;inset:0}
+.hero .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;filter:saturate(.9)}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,11,12,.92) 0%,rgba(11,11,12,.7) 45%,rgba(11,11,12,.15) 100%),linear-gradient(0deg,rgba(11,11,12,.9),transparent 40%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr);gap:clamp(40px,7vw,104px);align-items:end;padding-top:clamp(56px,8vw,112px);padding-bottom:clamp(48px,6vw,88px)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.chip{border:2px solid #fff;padding:6px 14px;font-weight:700;font-size:14px;letter-spacing:.08em}.chip.r{background:var(--red);border-color:var(--red)}
+.kick{font-weight:600;font-size:clamp(17px,1.6vw,20px);color:#e6e6ea;margin-bottom:14px}
+.hero h1{font-weight:900;font-size:clamp(46px,7.4vw,96px);line-height:.95;letter-spacing:-.035em;text-transform:uppercase}
+.hero .lead{font-size:clamp(18px,1.75vw,23px);margin:18px 0 0}
+@media(min-width:861px){.hero .lead{white-space:nowrap}}
+.dates{display:flex;gap:24px clamp(40px,6vw,88px);flex-wrap:wrap;margin-top:32px;padding-top:26px;border-top:2px solid var(--red)}
+.dates b{display:block;font-size:24px;font-weight:800;white-space:nowrap;margin-top:6px}.dates span{display:block;color:#cfcfd4;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.price{background:#fff;color:var(--ink);padding:36px 28px;display:flex;flex-direction:column;align-items:center;border-radius:20px;text-align:center;width:100%;max-width:380px;justify-self:end;box-shadow:0 24px 48px -24px rgba(0,0,0,.6)}.price .btn{border-radius:12px}
+.price small{display:block;font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--soft)}
+.price .big{font-weight:900;font-size:clamp(26px,2.2vw,32px);letter-spacing:-.03em;white-space:nowrap;line-height:1.1;margin:8px 0 2px}
+.price .big span{font-size:.45em;font-weight:700;letter-spacing:0}
+.price p{margin:0 0 20px;color:var(--soft);font-size:15px}.price .btn{width:100%;justify-content:center}
+.price .sec{display:block;text-align:center;margin-top:14px;color:var(--bor);font-weight:700;font-size:14px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<section class="hero">
+  <div class="ph"><img src="img/clipboard.jpg" onerror="this.remove()" alt=""></div><div class="shade"></div>
+  <div class="wrap">
+    <div>
+      <div class="chips"><span class="chip">IBS</span><span class="chip">CBS</span><span class="chip r">IMPOSTO SELETIVO</span></div>
+      <p class="kick">Curso de Formação de Especialistas em</p>
+      <h1>Gestão Tributária</h1>
+      <p class="lead">A Reforma Tributária chegou. Prepare-se para ela.</p>
+      <div class="dates"><div><span>Inscrições até</span><b>19/02/2027</b></div><div><span>Período de oferecimento</span><b>02/03/2027 a 30/09/2028</b></div></div>
+    </div>
+    <aside class="price" aria-label="Investimento">
+      <small>INVESTIMENTO</small>
+      <div class="big">20x <span>de</span> R$ 625,72</div>
+      <p>mensalidades no boleto bancário</p>
+      <a class="btn" href="#investimento" data-inscricao="hero">Inscreva-se</a>
+      <a class="sec" href="#investimento">Saiba mais</a>
+    </aside>
+  </div>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.stat{padding:30px 24px 26px;border-right:1px solid var(--line)}.stat:last-child{border-right:0}
+.stat b{display:block;font-weight:900;font-size:clamp(38px,4.6vw,58px);letter-spacing:-.03em;line-height:1}
+.stat span{display:block;margin-top:10px;color:var(--soft);font-size:15px}
+.stat em{font-style:normal;color:var(--red)}
+.stbar{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between;margin-top:28px}
+.stbar p{margin:0;color:var(--soft);font-size:14px;max-width:62ch}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+</style>
+<section class="band" id="curso"><div class="wrap">
+  <h2>Números do <b>curso</b></h2>
+  <div class="stats" style="margin-top:36px">
+    <div class="stat"><b>362h</b><span>de carga horária</span></div>
+    <div class="stat"><b>4</b><span>módulos de aprendizado</span></div>
+    <div class="stat"><b>40<em>*</em></b><span>vagas</span></div>
+    <div class="stat"><b>75%</b><span>de frequência mínima</span></div>
+  </div>
+  <div class="stbar">
+    <p><b style="color:var(--ink)">Terças e quintas, das 19h às 22h.</b> *Turma reduzida para priorizar a qualidade e a personalização do ensino.</p>
+    <a class="btn" href="#faq">Detalhes do curso</a>
+  </div>
+</div></section>
+
+<style>
+.cert{position:relative;overflow:hidden}
+.cert{padding:clamp(40px,4.5vw,60px) 0}
+.cert .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center}
+.cert h2{font-size:clamp(30px,4vw,52px);font-weight:900;text-transform:uppercase;letter-spacing:-.03em}
+.cert p{margin:10px 0 0;font-size:19px;color:#e2e2e6;max-width:46ch}
+.seal{width:180px;height:180px;flex:none}
+.seal .ring{transform-origin:120px 120px;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:700px){.cert .wrap{grid-template-columns:1fr}.seal{width:170px;height:170px}}
+</style>
+<section class="band dark cert" style="background:var(--bor)"><div class="wrap">
+  <div>
+    <h2>Certificado</h2>
+    <p>Ao final do curso, você receberá um certificado emitido pela Unicamp.</p>
+    <a class="btn w" href="#investimento" data-inscricao="certificado" style="margin-top:22px">Inscreva-se</a>
+  </div>
+  <svg class="seal" viewBox="0 0 240 240" role="img" aria-label="Selo: Formação de Especialista emitida pela Unicamp">
+    <defs><path id="arc" d="M120,120 m-92,0 a92,92 0 1,1 184,0 a92,92 0 1,1 -184,0"/></defs>
+    <circle cx="120" cy="120" r="118" fill="none" stroke="#fff" stroke-width="2"/>
+    <circle cx="120" cy="120" r="110" fill="none" stroke="#fff" stroke-width="1" opacity=".45"/>
+    <g class="ring"><text font-family="Montserrat" font-weight="800" font-size="12.5" fill="#fff"><textPath href="#arc" textLength="566" lengthAdjust="spacing">FORMAÇÃO DE ESPECIALISTA • GESTÃO TRIBUTÁRIA • FCA UNICAMP •</textPath></text></g>
+    <circle cx="120" cy="120" r="74" fill="#fff"/>
+    <circle cx="120" cy="120" r="67" fill="none" stroke="#7a1c26" stroke-width="1.5"/>
+    <g fill="#7a1c26" font-family="Montserrat" text-anchor="middle">
+      <text x="120" y="102" font-size="10" font-weight="700" letter-spacing="2.4">CERTIFICADO</text>
+      <line x1="94" y1="112" x2="146" y2="112" stroke="#b3283a" stroke-width="2"/>
+      <text x="120" y="140" font-size="21" font-weight="900" letter-spacing="-.3">UNICAMP</text>
+      <text x="120" y="159" font-size="9.5" font-weight="700" letter-spacing="2">OFICIAL · DAC</text>
+    </g>
+  </svg>
+</div></section>
+
+<style>
+.why{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:center}
+.why .intro p{color:var(--soft);font-size:17px;margin:20px 0 28px}
+.cards{display:grid;gap:0}
+.card{padding:26px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px}
+.card:last-child{border-bottom:1px solid var(--line)}
+.card .n{width:44px;height:44px;background:var(--blk);color:#fff;display:grid;place-items:center}
+.card h3{font-size:20px;font-weight:800;margin-bottom:6px}.card p{margin:0;color:var(--soft)}
+@media(max-width:860px){.why{grid-template-columns:1fr;gap:28px}}
+</style>
+<section class="band"><div class="wrap why">
+  <div class="intro">
+    <h2>Por que escolher a <b>FCA Unicamp?</b></h2>
+    <p>Descubra o poder transformador do Curso de Formação de Especialistas em Gestão Tributária da Unicamp, projetado sob medida para os desafios do cenário tributário brasileiro.</p>
+    <a class="btn" href="#investimento" data-inscricao="por-que">Inscreva-se</a>
+  </div>
+  <div class="cards">
+    <div class="card"><div class="n" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13"/><path d="M8 21h8M12 17v4"/><circle cx="12" cy="10.5" r="2.5"/></svg></div><div><h3>Aulas online ao vivo</h3><p>Aulas 100% online ao vivo com corpo docente formado por grandes pesquisadores e referências do mercado.</p></div></div>
+    <div class="card"><div class="n" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div><div><h3>Atualização contínua</h3><p>O cenário tributário evolui constantemente. Atualizamos nosso curso para acompanhar as mudanças, mantendo nossos alunos sempre à frente.</p></div></div>
+    <div class="card"><div class="n" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg></div><div><h3>Certificado Unicamp</h3><p>O ensino de qualidade de uma das melhores universidades do mundo está ao seu alcance. Os alunos concluintes recebem certificação oficial da Unicamp.</p></div></div>
+  </div>
+</div></section>
+
+<style>
+.dif{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:#26262a;margin-top:40px}
+.dif article{background:var(--blk);padding:32px 28px}.dif .ic{color:var(--red);margin-bottom:18px;display:block}
+.dif h3{font-size:20px;font-weight:800;margin-bottom:8px}.dif p{margin:0;color:#c9c9ce}
+.reforma{margin-top:40px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;background:var(--red);padding:28px 32px}
+.reforma .ic{color:#fff}.reforma b{font-weight:800}.reforma p{margin:0;font-size:17px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:end}
+.split p{margin:0;color:#d4d4d8;font-size:17px}
+@media(max-width:1000px){.dif{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.dif{grid-template-columns:1fr}}
+@media(max-width:760px){.split{grid-template-columns:1fr;gap:20px}.reforma{grid-template-columns:1fr}}
+</style>
+<section class="band dark"><div class="wrap">
+  <div class="split">
+    <h2>Seja <b>especialista Unicamp</b></h2>
+    <p>Em 4 módulos, da introdução à gestão avançada, você aprende a mitigar riscos e otimizar tributos.</p>
+  </div>
+  <div class="dif" aria-label="Diferenciais do curso">
+    <article><svg class="ic" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><h3>Visão abrangente</h3><p>Dos fundamentos às estratégias avançadas da gestão tributária.</p></article>
+    <article><svg class="ic" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 15l3-3 3 2 4-5"/></svg><h3>Aplicação prática</h3><p>Gestão tributária aplicada aos desafios reais das empresas.</p></article>
+    <article><svg class="ic" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M2.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><path d="M14 15.5c2.6-.6 5.6.4 6.5 3.5"/></svg><h3>Networking</h3><p>Uma comunidade de profissionais para ampliar sua rede.</p></article>
+    <article><svg class="ic" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg><h3>Reconhecimento</h3><p>A formação Unicamp é um diferencial que abre portas.</p></article>
+  </div>
+  <div class="reforma"><svg class="ic" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><p><b>Reforma Tributária incluída:</b> as mudanças estão em todas as disciplinas, com um módulo dedicado aos novos tributos.</p></div>
+</div></section>
+
+<style>
+.mods{margin-top:36px;border-top:2px solid var(--blk)}
+.mods details{border-bottom:1px solid var(--line)}
+.mods summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:72px minmax(0,1fr) 32px;gap:16px;align-items:center;padding:24px 0;min-height:44px}
+.mods summary::-webkit-details-marker{display:none}
+.mods .i{font-weight:900;font-size:34px;color:var(--red);letter-spacing:-.03em}
+.mods h3{font-size:clamp(18px,2vw,22px);font-weight:700}.mods h3 small{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--soft);margin-bottom:4px}
+.mods .pm{width:28px;height:28px;position:relative}.mods .pm::before,.mods .pm::after{content:"";position:absolute;left:4px;right:4px;top:13px;height:2px;background:var(--ink);transition:transform .25s}
+.mods .pm::after{transform:rotate(90deg)}.mods details[open] .pm::after{transform:rotate(0)}
+.mods .body{padding:0 0 26px 88px;color:var(--soft);max-width:900px}
+.mods .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.mods .tags span{border:1px solid var(--line);padding:4px 10px;font-size:13px;color:var(--ink)}
+@media(max-width:600px){.mods summary{grid-template-columns:48px minmax(0,1fr) 28px}.mods .i{font-size:26px}.mods .body{padding-left:0}}
+</style>
+<section class="band" id="modulos"><div class="wrap">
+  <h2>Os <b>4 módulos</b> + TCC</h2>
+  <div class="mods" id="mods"></div>
+</div></section>
+
+<style>
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:40px}
+.prof{display:grid;grid-template-columns:96px minmax(0,1fr);gap:22px;padding:28px;border:1px solid var(--line)}
+.prof .av{width:96px;height:96px;border-radius:50%;overflow:hidden;background:var(--bor);color:#fff;display:grid;place-items:center;font-weight:900;font-size:28px;outline:3px solid var(--red);outline-offset:3px}
+.prof .av img{width:100%;height:100%;object-fit:cover}
+.prof h3{font-size:19px;font-weight:800}.prof p{margin:10px 0 0;color:var(--soft);font-size:15px}
+.more{margin-top:36px;background:#fff;border:1px solid var(--line)}
+.more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:20px 24px;min-height:44px;font-weight:800;font-size:17px}
+.more summary::-webkit-details-marker{display:none}.more summary small{color:var(--soft);font-weight:600;font-size:14px}
+.more summary i{margin-left:auto;width:28px;height:28px;position:relative;flex:none}
+.more summary i::before,.more summary i::after{content:"";position:absolute;left:5px;right:5px;top:13px;height:2px;background:var(--red);transition:transform .25s}
+.more summary i::after{transform:rotate(90deg)}.more[open] summary i::after{transform:rotate(0)}
+.more ul{padding:0 24px 16px!important}
+.more ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}
+.more li{padding:12px 0;border-top:1px solid var(--line);font-size:15px}.more li span{display:block;color:var(--soft);font-size:13px}
+@media(max-width:900px){.feat{grid-template-columns:1fr}.more ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.prof{grid-template-columns:1fr}.more ul{grid-template-columns:1fr}}
+</style>
+<section class="band" id="professores" style="background:#f4f3f1"><div class="wrap">
+  <div class="split" style="align-items:end"><h2>Conheça os <b>professores</b></h2><p style="color:var(--soft)">Conheça algumas referências em Gestão Tributária que compõem o corpo docente do curso.</p></div>
+  <div class="feat" id="feat"></div>
+  <details class="more"><summary><span>Mais professores</span><small>15 docentes</small><i aria-hidden="true"></i></summary><ul id="more"></ul></details>
+  <a class="btn" href="#investimento" data-inscricao="professores" style="margin-top:36px">Inscreva-se</a>
+</div></section>
+
+<style>
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#f4f3f1}
+.learn .ph{position:relative;min-height:560px}
+.learn .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.learn .ph::after{content:"";position:absolute;right:0;top:0;bottom:0;width:8px;background:var(--red)}
+.learn .badge{position:absolute;left:clamp(16px,5vw,56px);bottom:clamp(16px,4vw,48px);right:clamp(16px,5vw,56px);max-width:380px;background:var(--blk);color:#fff;padding:22px 24px;border-radius:14px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;box-shadow:0 20px 40px -20px rgba(0,0,0,.6)}
+.learn .badge .ico{width:48px;height:48px;border-radius:10px;background:var(--red);display:grid;place-items:center}
+.learn .badge b{display:block;font-weight:800}.learn .badge span{font-size:14px;color:#c9c9ce}
+.learn .txt{padding:clamp(64px,8vw,120px) max(5vw,16px) clamp(64px,8vw,120px) clamp(36px,6vw,88px);max-width:640px;align-self:center}
+.learn ol{list-style:none;margin:40px 0 0;padding:0;counter-reset:l}
+.learn li{counter-increment:l;padding:16px 0;border-top:1px solid #dcdbd8;font-weight:600;font-size:17px;line-height:1.35;display:grid;grid-template-columns:48px minmax(0,1fr)}.learn li:last-child{border-bottom:1px solid #dcdbd8}
+.learn li::before{content:counter(l,decimal-leading-zero);color:var(--red);font-weight:900}
+.learn .txt>p{color:var(--soft);margin:20px 0 0;font-size:17px;max-width:44ch}
+@media(max-width:900px){.learn{grid-template-columns:1fr}.learn .ph{min-height:380px}.learn .ph::after{top:auto;left:0;width:auto;height:8px}.learn .txt{max-width:none}}
+</style>
+<section class="learn">
+  <div class="ph">
+    <img src="img/meeting3.jpg" onerror="this.remove()" alt="Grupo de profissionais analisando relatórios com gráficos">
+    <div class="badge"><span class="ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="1"/><path d="M8 21h8M12 17v4"/></svg></span><div><b>Portal exclusivo</b><span>Ambiente Moodle/Unicamp para apoio às atividades</span></div></div>
+  </div>
+  <div class="txt">
+    <h2>Como funciona o <b>aprendizado</b></h2>
+    <p>Seis métodos que se complementam, da teoria à prática.</p>
+    <ol>
+      <li>Oficinas e exercícios práticos</li><li>Aulas expositivas</li>
+      <li>Análise de casos reais de empresas</li>
+      <li>Palestras com profissionais do mercado</li>
+      <li>Dinâmicas de discussão em grupo</li><li>Seminários apresentados pelos alunos</li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.offer{position:relative;overflow:hidden}
+.offer .bg{position:absolute;inset:0}.offer .bg img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.6)}
+.offer .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--blk) 10%,rgba(11,11,12,.75))}
+.offer .wrap{position:relative}
+.ogrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,5vw,72px);align-items:center}
+.oleft h2{font-size:clamp(32px,3.8vw,50px)}.ometa{margin:18px 0 0;color:#d4d4d8;font-weight:600;font-size:17px;line-height:1.6}
+.strip{position:relative;z-index:1;background:var(--red);color:#fff;overflow:hidden;padding:18px 0}
+.strip .track{display:flex;width:max-content;animation:marq 28s linear infinite}
+.strip .run{display:flex;align-items:center;flex:none}
+.strip span{font-weight:900;letter-spacing:.06em;font-size:clamp(16px,2vw,22px);white-space:nowrap;padding:0 28px}
+.strip i{width:10px;height:10px;background:#fff;transform:rotate(45deg);flex:none}
+@keyframes marq{to{transform:translateX(-50%)}}
+.plans{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:2px;aspect-ratio:1/1;background:#2a2a2e;border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.plan{background:#141416;padding:30px 26px;display:flex;flex-direction:column;justify-content:center}
+.plan.main{grid-row:span 2;background:#fff;color:var(--ink);padding:40px 34px}
+.plan small{display:block;font-weight:700;font-size:13px;letter-spacing:.08em;color:#a9a9ae}.plan.main small{color:var(--soft)}
+.plan .v{font-weight:900;font-size:clamp(26px,2.6vw,34px);letter-spacing:-.03em;margin:10px 0 8px;white-space:nowrap;line-height:1.05}
+.plan.main .v{font-size:clamp(32px,3.4vw,46px);margin:14px 0 14px}
+.plan p{margin:0;color:#c9c9ce;font-size:15px}.plan.main p{color:var(--soft);font-size:16px}
+.plan .btn{margin-top:28px;width:100%;justify-content:center;border-radius:12px}
+.total{margin-top:32px;padding-top:22px;border-top:2px solid var(--red);display:grid;gap:4px}
+.total b{font-size:34px;font-weight:900;letter-spacing:-.02em;white-space:nowrap}.total span{color:#c9c9ce;font-size:14px}
+@media(max-width:900px){.ogrid{grid-template-columns:1fr}.plans{aspect-ratio:auto}}
+@media(max-width:560px){.plans{grid-template-columns:1fr;grid-template-rows:none}.plan.main{grid-row:auto}}
+</style>
+<section id="investimento" class="dark offer">
+  <div class="strip"><div class="track"><div class="run"><span>VAGAS LIMITADAS. FAÇA JÁ SUA INSCRIÇÃO.</span><i aria-hidden="true"></i><span>VAGAS LIMITADAS. FAÇA JÁ SUA INSCRIÇÃO.</span><i aria-hidden="true"></i><span>VAGAS LIMITADAS. FAÇA JÁ SUA INSCRIÇÃO.</span><i aria-hidden="true"></i><span>VAGAS LIMITADAS. FAÇA JÁ SUA INSCRIÇÃO.</span><i aria-hidden="true"></i></div><div class="run" aria-hidden="true"><span>VAGAS LIMITADAS. FAÇA JÁ SUA INSCRIÇÃO.</span><i aria-hidden="true"></i><span>VAGAS LIMITADAS. FAÇA JÁ SUA INSCRIÇÃO.</span><i aria-hidden="true"></i><span>VAGAS LIMITADAS. FAÇA JÁ SUA INSCRIÇÃO.</span><i aria-hidden="true"></i><span>VAGAS LIMITADAS. FAÇA JÁ SUA INSCRIÇÃO.</span><i aria-hidden="true"></i></div></div></div>
+  <div class="bg"><img src="img/city_above.jpg" onerror="this.remove()" alt=""></div>
+  <div class="band"><div class="wrap">
+    <div class="ogrid">
+      <div class="oleft">
+        <h2>Seu <b>investimento</b></h2>
+        <p class="ometa">40 vagas · início em 02/03/2027<br>Inscrições até 19/02/2027</p>
+        <div class="total"><span>Investimento total</span><b>R$ 12.514,39</b><span>Pagamento por boleto bancário ou cartão de crédito.</span></div>
+      </div>
+      <div class="plans">
+        <div class="plan main"><small>NO BOLETO</small><div class="v">20x<br>R$ 625,72</div><p>Primeira parcela você só paga em 25/02/2027.</p><a class="btn" href="#investimento" data-inscricao="investimento">Inscreva-se</a></div>
+        <div class="plan"><small>NO CARTÃO DE CRÉDITO</small><div class="v">até 12x</div><p>R$ 12.514,39 em até 12 parcelas no cartão.</p></div>
+        <div class="plan"><small>À VISTA</small><div class="v">R$ 12.514,39</div><p>No boleto (venc. 25/02/2027) ou no cartão.</p></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<style>
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}
+.ask{align-items:center}.ask>div>p{color:var(--soft)}
+.fcard{background:var(--blk);color:#fff;padding:clamp(28px,4vw,44px);position:relative;box-shadow:0 30px 60px -30px rgba(122,28,38,.55)}
+.fcard::before{content:"";position:absolute;left:0;top:0;width:100%;height:6px;background:linear-gradient(90deg,var(--red) 0 34%,var(--bor) 34% 100%)}
+.fcard .tag{display:inline-block;background:var(--red);font-weight:800;font-size:12px;letter-spacing:.1em;padding:6px 12px}
+.fcard h3{font-size:clamp(24px,2.6vw,32px);font-weight:600;margin:16px 0 6px}.fcard h3 b{font-weight:900;text-transform:uppercase}
+.fcard .hint{margin:0 0 26px;color:#bdbdc2;font-size:15px}
+form{display:grid;gap:18px}
+.fld{position:relative;display:block}
+.fld svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#8b8b92;pointer-events:none;transition:color .2s}
+.fld input{font:16px Montserrat,sans-serif;width:100%;min-height:58px;padding:24px 16px 8px 50px;background:#17171a;border:1px solid #2e2e33;border-bottom:2px solid #3a3a40;color:#fff;outline:0;transition:border-color .2s,background .2s}
+.fld span{position:absolute;left:50px;top:50%;transform:translateY(-50%);color:#9a9aa1;font-size:15px;font-weight:500;pointer-events:none;transition:all .18s}
+.fld input:focus,.fld input:not(:placeholder-shown){background:#1d1d21}
+.fld input:focus{border-bottom-color:var(--red)}.fld input:focus~svg{color:var(--red)}
+.fld input:focus+span,.fld input:not(:placeholder-shown)+span{top:16px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#d6d6da;text-transform:uppercase}
+.fld input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.ck{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;font-size:13px;color:#bdbdc2;align-items:start;cursor:pointer}
+.ck input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--red)}
+.fcard .btn{width:100%;justify-content:center;min-height:58px;background:var(--red);font-size:15px}.fcard .btn:hover{background:#c9364a}
+.msg{font-weight:700;color:#f0c4c9;min-height:22px;margin:0;font-size:14px}
+.contact{display:grid;gap:14px;margin-top:28px}
+.citem{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;padding:16px;background:#f4f3f1}
+.citem .ico{width:48px;height:48px;background:var(--bor);color:#fff;display:grid;place-items:center}
+.citem small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--soft)}.citem a,.citem strong{font-weight:700;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+@media(max-width:860px){.ask{grid-template-columns:1fr;gap:28px}}
+</style>
+<section class="band" id="duvidas"><div class="wrap ask">
+  <div>
+    <h2>Ficou alguma <b>dúvida?</b></h2>
+    <p>Se você quiser saber mais algum detalhe sobre o Curso de Formação de Especialista, é só perguntar que iremos te responder o mais breve possível! Preencha o formulário ou entre em contato por telefone ou e-mail.</p>
+    <div class="contact">
+      <div class="citem"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><path d="M3 6l9 7 9-7"/></svg></span><div><small>E-MAIL</small><a href="mailto:extensao@fca.unicamp.br">extensao@fca.unicamp.br</a></div></div>
+      <div class="citem"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A18 18 0 013 5a2 2 0 012-2z"/></svg></span><div><small>TELEFONE</small><strong>(19) 3701-6757</strong></div></div>
+      <div class="citem"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg></span><div><small>FACULDADE DE CIÊNCIAS APLICADAS</small><strong>Diretoria de Pesquisa e Extensão</strong></div></div>
+    </div>
+  </div>
+  <div class="fcard">
+    <span class="tag">FALE COM A COORDENAÇÃO</span>
+    <h3>Receba todas as <b>informações</b></h3>
+    <p class="hint">Deixe seu contato e a equipe da Extensão FCA retorna o mais breve possível.</p>
+    <form id="f" novalidate>
+      <label class="fld" for="nome"><input id="nome" type="text" autocomplete="name" placeholder=" " required><span>Nome</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></label>
+      <label class="fld" for="email"><input id="email" type="email" autocomplete="email" placeholder=" " required><span>E-mail</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><path d="M3 6l9 7 9-7"/></svg></label>
+      <label class="fld" for="tel"><input id="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder=" " required><span>Telefone</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A18 18 0 013 5a2 2 0 012-2z"/></svg></label>
+      <label class="ck" for="ok"><input id="ok" type="checkbox" required><span>Concordo em fornecer meus dados para receber conteúdos e ofertas por e-mail ou outros meios.</span></label>
+      <button class="btn" type="submit">Enviar agora mesmo <span aria-hidden="true">→</span></button>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+  </div>
+</div></section>
+
+<style>
+.faq{margin-top:32px;border-top:2px solid var(--blk)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;padding:22px 0;font-weight:700;font-size:18px;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";font-weight:900;color:var(--red);font-size:24px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq .a{padding:0 0 22px;color:var(--soft);max-width:900px}
+</style>
+<section class="band" id="faq" style="background:#f4f3f1"><div class="wrap">
+  <h2>Detalhes do <b>curso</b></h2>
+  <div class="faq" id="faqlist"></div>
+</div></section>
+
+<style>
+footer{background:var(--blk);color:#c9c9ce;padding:48px 0;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center;justify-content:space-between}
+footer img{height:44px;width:auto}
+</style>
+<footer><div class="wrap">
+  <img src="img/logos_white.png" alt="Unicamp, ProEEC, Extecamp e FCA" onerror="this.outerHTML='<b style=&quot;letter-spacing:.08em;font-weight:900&quot;>UNICAMP · FCA</b>'">
+  <p style="margin:0">Curso de Formação de Especialistas em Gestão Tributária · FCA-1300 · Faculdade de Ciências Aplicadas, Unicamp, Limeira<br>extensao@fca.unicamp.br · (19) 3701-6757</p>
+</div></footer>
+
+<!-- ===== Botão flutuante de WhatsApp ===== -->
+<style>
+.wa{position:fixed;right:20px;bottom:20px;z-index:40;width:60px;height:60px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 10px 28px -8px rgba(0,0,0,.45);text-decoration:none;transition:transform .2s}
+.wa:hover{transform:scale(1.06)}
+.wa svg{width:32px;height:32px}
+.wa[hidden]{display:none}
+@media(max-width:560px){.wa{right:14px;bottom:14px;width:54px;height:54px}}
+</style>
+<a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-label="Fale conosco pelo WhatsApp" hidden>
+  <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.04 3C8.86 3 3.03 8.82 3.03 16c0 2.29.6 4.53 1.74 6.5L3 29l6.68-1.75A12.95 12.95 0 0016.04 29C23.2 29 29 23.18 29 16S23.2 3 16.04 3zm0 23.62c-2 0-3.95-.54-5.66-1.55l-.4-.24-3.96 1.04 1.06-3.86-.26-.4A10.6 10.6 0 015.4 16c0-5.86 4.77-10.63 10.64-10.63 5.86 0 10.6 4.77 10.6 10.63 0 5.87-4.76 10.62-10.6 10.62zm5.83-7.96c-.32-.16-1.89-.93-2.18-1.04-.29-.1-.5-.16-.72.16-.21.32-.82 1.04-1 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.9-1.78-2.21-.19-.32-.02-.5.14-.66.14-.14.32-.37.48-.56.16-.18.21-.32.32-.53.1-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.57 1.14 3.08 1.3 3.3.16.2 2.25 3.43 5.44 4.81.76.33 1.35.52 1.81.67.76.24 1.46.2 2 .12.61-.09 1.89-.77 2.15-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z"/></svg>
+</a>
+
+<!-- ===== Pop-up de inscrição ===== -->
+<style>
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(11,11,12,.72);backdrop-filter:blur(4px)}
+.modal.open{display:flex}
+.mbox{position:relative;width:100%;max-width:520px;max-height:calc(100vh - 32px);overflow:auto;background:var(--blk);color:#fff;padding:clamp(26px,4vw,40px);box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.mbox::before{content:"";position:absolute;left:0;top:0;width:100%;height:6px;background:linear-gradient(90deg,var(--red) 0 34%,var(--bor) 34% 100%)}
+.mbox .tag{display:inline-block;background:var(--red);font-weight:800;font-size:12px;letter-spacing:.1em;padding:6px 12px}
+.mbox h3{font-size:clamp(22px,2.6vw,28px);font-weight:600;margin:16px 0 6px}.mbox h3 b{font-weight:900;text-transform:uppercase}
+.mbox .hint{margin:0 0 22px;color:#bdbdc2;font-size:15px}
+.mx{position:absolute;right:10px;top:14px;width:44px;height:44px;background:none;border:0;color:#bdbdc2;font-size:28px;line-height:1;cursor:pointer}
+.mx:hover{color:#fff}
+.optin{background:#17171a;border:1px solid #2e2e33;border-left:4px solid var(--red);padding:14px 14px}
+.optin span{color:#e6e6ea;font-size:14px}
+.optin b{color:#fff}
+.mbox .btn{width:100%;justify-content:center;min-height:58px;background:var(--red);font-size:15px}
+.mbox .btn:hover{background:#c9364a}
+.mbox .btn[disabled]{background:#3a3a40;color:#9a9aa1;cursor:not-allowed}
+.mbox .note{margin:0;color:#8b8b92;font-size:12px;text-align:center}
+body.lock{overflow:hidden}
+</style>
+<div class="modal" id="insc" role="dialog" aria-modal="true" aria-labelledby="insc-t" hidden>
+  <div class="mbox">
+    <button class="mx" type="button" data-close aria-label="Fechar">×</button>
+    <span class="tag">INSCRIÇÃO · FCA-1300</span>
+    <h3 id="insc-t">Inicie sua <b>inscrição</b></h3>
+    <p class="hint">Preencha seus dados para prosseguir para a página oficial de inscrição da Extecamp/Unicamp.</p>
+    <form id="fi" novalidate>
+      <label class="fld" for="i-nome"><input id="i-nome" name="nome" type="text" autocomplete="name" placeholder=" " required><span>Nome completo</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></label>
+      <label class="fld" for="i-tel"><input id="i-tel" name="telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder=" " required><span>Telefone (WhatsApp)</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A18 18 0 013 5a2 2 0 012-2z"/></svg></label>
+      <label class="ck optin" for="i-ok"><input id="i-ok" name="optin" type="checkbox" required><span>Estou ciente de que este é um <b>Curso de Formação de Especialistas</b> da Unicamp, cuja mensalidade é de <b>R$ 625,72 no boleto bancário</b>.</span></label>
+      <button class="btn" id="i-go" type="submit" disabled>Prosseguir inscrição <span aria-hidden="true">→</span></button>
+      <p class="msg" id="i-msg" role="status"></p>
+      <p class="note">Você será direcionado ao site da Extecamp/Unicamp para concluir a inscrição. Ao prosseguir, você concorda em ser contatado pela equipe da Extensão pelo WhatsApp informado.</p>
+    </form>
+  </div>
+</div>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mods=[
+ ["01","Introdução à Gestão de Tributos · Tributos Indiretos","Base teórica específica para os tributos indiretos e os tributos indiretos em si.",["Direito Tributário","Fundamentos Econômicos da Tributação","Controladoria no ambiente fiscal e tributário","Matemática Financeira aplicada","ICMS","IPI","PIS e Cofins","ISSQN","Imposto de Importação e Exportação","Simples Nacional"]],
+ ["02","Gestão Tributária · Reforma Tributária","Módulo dedicado aos novos tributos e às regras de transição.",["Regras de Transição: benefícios fiscais atuais, saldo credor e acumulado","Regras de Transição: IPTU, ITCMD, IPVA e IS","Gestão de Tributos Indiretos (IBS/CBS)","Imposto Seletivo","Planejamento Tributário na Transição"]],
+ ["03","Gestão Tributária · Introdução e Tributos Diretos","Contabilidade e tributação sobre a renda e o patrimônio.",["Contabilidade Introdutória e Tributária","IRPJ e CSLL no Lucro Real, Presumido e Arbitrado","Tributos sobre Transferências Patrimoniais e Sucessórias (ITBI e ITCMD)"]],
+ ["04","Gestão Tributária · Auditoria de Tributos e Tópicos Avançados","Auditoria, incentivos e planejamento tributário na prática.",["SPED","Auditoria de Tributos Diretos (ECD e ECF)","Auditoria de Tributos Indiretos (EFD)","Incentivos fiscais","Reorganização societária","Contencioso fiscal","Práticas de planejamento tributário"]],
+ ["TCC","Trabalho de Conclusão de Curso","Projeto Tributário orientado pelo coordenador do curso, Prof. Otávio Cabello.",[]]
+];
+document.getElementById("mods").innerHTML=mods.map((m,i)=>`<details${i===1?" open":""}><summary><span class="i">${esc(m[0])}</span><h3><small>${i<4?"MÓDULO "+(i+1):"ENCERRAMENTO"}</small>${esc(m[1])}</h3><span class="pm" aria-hidden="true"></span></summary><div class="body">${esc(m[2])}${m[3].length?`<div class="tags">${m[3].map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}</div></details>`).join("");
+
+const feat=[
+ ["Prof. Dr. Otávio Gomes Cabello","Coordenador do curso","Professor e Pesquisador da FCA/UNICAMP. Graduado em Ciências Contábeis pela ITE de Bauru, Especialista em Controladoria e Finanças pela ITE de Bauru, Mestre em Controladoria e Contabilidade pela FECAP/SP, Doutor em Controladoria e Contabilidade pela FEA/USP e Pós-doutorado na Münster University, Alemanha. Atua na área tributária desde 2000, ou seja, possui mais de 20 anos de experiência. Consultor tributário desde 2005 em pequenas, médias e grandes empresas. Atuou como professor de MBAs da área tributária: FIPECAFI, INPG, IPOG, UEL, UNISO, entre outras.","img/otavio.jpg"],
+ ["Prof. Esp. Luciana Grillo","","Auditora Fiscal do Estado de São Paulo, Diretora Jurídica da Afresp e membro da Comissão Técnica da Febrafite. Formada em engenharia civil e direito, atua no serviço público desde 1997, contribuindo para avanços na área fiscal, como a maior presença feminina e a melhoria das relações entre a Receita Estadual e os contribuintes. Foi titular da Delegacia Tributária de Julgamento em Bauru por quase oito anos.","img/luciana.jpg"],
+ ["Prof. Ms. Rodrigo Frota","","Auditor Fiscal, professor, membro do Comitê Técnico da Febrafite, pesquisador do NEF FGV-SP, graduado em administração e direito, mestre em Administração pela FEA-USP, especialista em Política e Técnica Tributária pelo CIAT.","img/rodrigo.jpg"],
+ ["Prof. Ms. Carmine Rullo","","Auditor Fiscal da Receita Federal (aposentado) e Professor dos cursos de pós-graduação lato sensu em direito tributário da FGV-Direito/SP (Pós GVlaw Tributário) e Extecamp Unicamp.","img/carmine.jpg"]
+];
+const ini=n=>n.replace(/^Prof\.\s*(Esp\.|Ms\.|Dr\.|Drª\.)?\s*/,"").split(" ").filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join("");
+document.getElementById("feat").innerHTML=feat.map(p=>`<article class="prof"><div class="av">${p[3]?`<img src="${esc(p[3])}" alt="${esc(p[0])}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${esc(ini(p[0]))}'}))">`:`<span aria-hidden="true">${esc(ini(p[0]))}</span>`}</div><div><h3>${esc(p[0])}</h3>${p[1]?`<small style="color:var(--red);font-weight:700">${esc(p[1])}</small>`:""}<p>${esc(p[2])}</p></div></article>`).join("");
+const more=[["Prof. Dr. Evandro José Pereira Ferrero",""],["Prof. Dr. Arnaldo Marques de Oliveira Neto","Consultor tributário"],["Prof. Dr. Caio Augusto Takano","Advogado Tributarista"],["Prof. Dr. Cristiano Morini","Docente e Pesquisador da FCA/UNICAMP"],["Prof. Dr. Daniel Henrique Dario Capitani","Docente e Pesquisador da FCA/UNICAMP"],["Prof. Ms. Giovana Gubert Carrer","Consultora tributária"],["Prof. Dr. Josué Pereira",""],["Prof. Dr. Márcio Maciel de Moraes",""],["Prof. Dr. Johan Hendrik Poker","Docente e Pesquisador da FCA/UNICAMP"],["Prof. Dr. Marco Antônio Figueiredo Milani","Docente e Pesquisador da FCA/UNICAMP"],["Prof. Dr. Rogerio Bezerra Ramos",""],["Prof. Dr. Silvio Hiroshi Nakao","Professor e Pesquisador da FEA-USP-RP"],["Prof. Dr. Alexandre Evaristo Pinto",""],["Prof. Dr. Bruno Figlioli",""],["Profª. Drª. Angelica Pigola",""]];
+document.getElementById("more").innerHTML=more.map(m=>`<li>${esc(m[0])}${m[1]?`<span>${esc(m[1])}</span>`:""}</li>`).join("");
+
+const faq=[
+ ["Quais são os objetivos do curso?","Considerando o cenário tributário brasileiro o curso de especialização em Gestão Tributária da Unicamp foi concebido para profissionais terem competência e habilidades para lidar com o dinamismo, a complexidade e as oportunidades emergidas da legislação tributária. O curso não é voltado apenas para ensinamentos das normas tributárias de todos os principais tributos, mas também objetiva capacitar gestores tributários capazes de aplicar uma gestão tributária plena, seja na eliminação ou mitigação de riscos tributários ou no aproveitamento de redução e otimização de tributos."],
+ ["Qual é a ementa do curso?","O curso foi dividido em quatro grandes módulos: (1) Introdução à Gestão de Tributos · Tributos Indiretos; (2) Gestão Tributária · Reforma Tributária; (3) Gestão Tributária · Introdução e Tributos Diretos; (4) Gestão Tributária · Auditoria de Tributos e Tópicos Avançados. O conteúdo de cada módulo está detalhado na seção Módulos acima."],
+ ["Qual é o público-alvo?","Profissionais das áreas de contabilidade, administração, economia, direito, engenharia e profissionais que atuam na área tributária ou afins."],
+ ["Quais os requisitos para o curso?","Ter ensino superior completo."],
+ ["Há um limite máximo de alunos por turma?","Sim, o número de alunos é limitado para privilegiar a interação entre professor e aluno e garantir que todas as dúvidas sejam sanadas, tanto nas atividades teóricas quanto práticas. São 40 vagas para início em 02/03/2027."],
+ ["Qual horário e dias das aulas?","Aulas às terças e quintas-feiras, das 19h00 às 22h00."],
+ ["Qual é o modelo de avaliação do curso?","Ser aprovado em todos os módulos, com forma de avaliação definida pelo professor responsável (nota mínima 7,0 numa escala de 0 a 10); elaborar um TCC ao final do curso, um Projeto Tributário orientado pelo coordenador do curso, Prof. Otávio Cabello; ter frequência mínima de 75% em cada disciplina, controlada pelo acesso dos estudantes ao ambiente do Google Meet."],
+ ["A UNICAMP é a emissora do certificado de conclusão?","Baseado em suas atribuições como universidade, a UNICAMP, através de sua Diretoria Acadêmica (DAC), emitirá certificado de FORMAÇÃO DE ESPECIALISTA para o aluno aprovado."],
+ ["Qual é o investimento para o curso?","20 parcelas de R$ 625,72 através de boleto bancário, vencendo a primeira parcela em 25/02/2027; o valor de R$ 12.514,39 em até 12 parcelas no cartão de crédito; 1 parcela de R$ 12.514,39 à vista, através de boleto bancário, com vencimento em 25/02/2027, ou cartão de crédito."]
+];
+document.getElementById("faqlist").innerHTML=faq.map(q=>`<details><summary>${esc(q[0])}</summary><div class="a">${esc(q[1])}</div></details>`).join("");
+
+/* ===== Config, UTM e utilitários ===== */
+const CFG=Object.assign({COURSE_CODE:"FCA-1300",
+  INSCRICAO_URL:"https://ins.extecamp.unicamp.br/curso/inscricao/FCA-1300/013",
+  ATENA_URL:"https://feq.guaramedia.com.br",
+  WHATSAPP_NUMBER:"551931672313",
+  WHATSAPP_TEXT:"Olá! Vim da página do curso FCA-1300 e quero saber mais.",
+  LEAD_VALUE:625.72},window.LP_CONFIG||{});
+const qs=new URLSearchParams(location.search);
+let UTM={};["utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid","gclid"].forEach(k=>{const v=qs.get(k);if(v)UTM[k]=v});
+try{if(Object.keys(UTM).length)sessionStorage.setItem("fca1300_utm",JSON.stringify(UTM));else UTM=JSON.parse(sessionStorage.getItem("fca1300_utm")||"{}")}catch(e){}
+const cookie=n=>(document.cookie.match("(^|;)\\s*"+n+"=([^;]*)")||[])[2]||"";
+const digits=s=>s.replace(/\D/g,"");
+const maskTel=el=>el.addEventListener("input",()=>{let d=digits(el.value);if(d.startsWith("55")&&d.length>11)d=d.slice(2);d=d.slice(0,11);
+  el.value=d.length>10?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length>6?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d.length?`(${d}`:"";});
+const telOk=v=>{const d=digits(v);return d.length===10||d.length===11};
+const uuid=()=>(crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)}));
+const SESSAO=uuid();
+/* Lead -> Atena (/webhook/ponte): card no CRM, CAPI Lead com o mesmo event_id do Pixel e
+   1º contato do agente pelo WhatsApp. Nunca segura o lead: timeout de 1,5 s. */
+function postLead(payload){
+  const body=JSON.stringify(Object.assign({curso:CFG.COURSE_CODE,sessao_id:SESSAO,url:location.href,
+    fbp:cookie("_fbp"),fbc:cookie("_fbc")||(UTM.fbclid?`fb.1.${Date.now()}.${UTM.fbclid}`:""),utm:UTM},payload));
+  const req=fetch(CFG.ATENA_URL+"/webhook/ponte",{method:"POST",headers:{"Content-Type":"application/json"},body,keepalive:true}).catch(()=>{});
+  return Promise.race([req,new Promise(r=>setTimeout(r,1500))]);
+}
+
+/* ===== Telemetria de sessão (spec 17 §5) — sem PII ===== */
+const T={t0:Date.now(),max:0,cta:0,aberto:false,enviado:false,secoes:{},ultima:"hero",vis:{}};
+const secoes=[["hero",document.querySelector(".hero")],...["curso","modulos","professores","investimento","duvidas","faq"].map(id=>[id,document.getElementById(id)])].filter(x=>x[1]);
+if("IntersectionObserver" in window){const io=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.dataset.secao;
+  if(e.isIntersecting){T.vis[id]=Date.now();T.ultima=id}else if(T.vis[id]){T.secoes[id]=(T.secoes[id]||0)+Math.round((Date.now()-T.vis[id])/1000);delete T.vis[id]}}),{threshold:.35});
+  secoes.forEach(([id,el])=>{el.dataset.secao=id;io.observe(el)})}
+addEventListener("scroll",()=>{const h=document.documentElement;T.max=Math.max(T.max,Math.round(100*(h.scrollTop+innerHeight)/h.scrollHeight))},{passive:true});
+function beacon(){const sec=Object.assign({},T.secoes);for(const id in T.vis)sec[id]=(sec[id]||0)+Math.round((Date.now()-T.vis[id])/1000);
+  const d=JSON.stringify({sessao_id:SESSAO,curso:CFG.COURSE_CODE,duracao:Math.round((Date.now()-T.t0)/1000),max_scroll:T.max,ultima_secao:T.ultima,secoes:sec,cta_cliques:T.cta,modal_aberto:T.aberto,modal_enviado:T.enviado});
+  try{navigator.sendBeacon(CFG.ATENA_URL+"/webhook/lp",d)}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")beacon()});
+
+/* ===== WhatsApp (número WABA: a conversa cai nos agentes já com o código do curso) ===== */
+const wa=document.getElementById("wa");
+if(CFG.WHATSAPP_NUMBER){wa.href=`https://wa.me/${digits(CFG.WHATSAPP_NUMBER)}?text=${encodeURIComponent(CFG.WHATSAPP_TEXT)}`;wa.hidden=false;
+  wa.addEventListener("click",()=>{if(window.fbq)fbq("track","Contact",{content_name:"WhatsApp "+CFG.COURSE_CODE})});}
+
+/* ===== Pop-up de inscrição ===== */
+const modal=document.getElementById("insc"),fi=document.getElementById("fi"),iNome=document.getElementById("i-nome"),iTel=document.getElementById("i-tel"),iOk=document.getElementById("i-ok"),iGo=document.getElementById("i-go"),iMsg=document.getElementById("i-msg");
+let origem="",lastFocus=null,sent=false;
+maskTel(iTel);
+const valid=()=>iNome.value.trim().length>=3&&telOk(iTel.value)&&iOk.checked;
+[iNome,iTel,iOk].forEach(el=>el.addEventListener(el.type==="checkbox"?"change":"input",()=>{iGo.disabled=!valid();iMsg.textContent=""}));
+function openModal(src){origem=src||"";T.cta++;T.aberto=true;lastFocus=document.activeElement;modal.hidden=false;modal.classList.add("open");document.body.classList.add("lock");
+  setTimeout(()=>iNome.focus(),30);if(window.fbq)fbq("trackCustom","AbriuInscricao",{curso:CFG.COURSE_CODE,origem});}
+function closeModal(){modal.classList.remove("open");modal.hidden=true;document.body.classList.remove("lock");if(lastFocus)lastFocus.focus();}
+document.querySelectorAll("[data-inscricao]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();openModal(a.dataset.inscricao)}));
+modal.addEventListener("click",e=>{if(e.target===modal||e.target.closest("[data-close]"))closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))closeModal();
+  if(e.key==="Tab"&&modal.classList.contains("open")){const f=[...modal.querySelectorAll("button,input,a[href]")].filter(x=>!x.disabled);const a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+fi.addEventListener("submit",async e=>{e.preventDefault();
+  if(!valid()){iMsg.textContent="Preencha nome, telefone com DDD e marque a ciência sobre o curso.";return}
+  if(sent)return;sent=true;iGo.disabled=true;iGo.firstChild.textContent="Redirecionando… ";
+  const eventId=uuid();T.enviado=true;
+  /* Conversão Meta: Pixel Lead no navegador + CAPI Lead no servidor (Atena), mesmo event_id */
+  if(window.fbq)fbq("track","Lead",{content_name:"FCA-1300 Gestão Tributária",content_category:"Formação de Especialistas",content_ids:[CFG.COURSE_CODE],value:CFG.LEAD_VALUE,currency:"BRL"},{eventID:eventId});
+  beacon();
+  await postLead({nome:iNome.value.trim(),telefone:digits(iTel.value),event_id:eventId,optin_ciencia_mensalidade:true,origem_botao:origem});
+  location.href=CFG.INSCRICAO_URL;
+});
+
+/* ===== Formulário "Ficou alguma dúvida?" -> mesmo CRM; o agente retorna pelo WhatsApp ===== */
+const f=document.getElementById("f"),msg=document.getElementById("msg");
+maskTel(document.getElementById("tel"));
+f.addEventListener("submit",async e=>{e.preventDefault();
+  const nome=document.getElementById("nome").value.trim(),email=document.getElementById("email").value.trim(),tel=document.getElementById("tel").value;
+  const ok=nome&&/\S+@\S+\.\S+/.test(email)&&telOk(tel)&&document.getElementById("ok").checked;
+  if(!ok){msg.textContent="Preencha nome, e-mail, telefone e marque o consentimento.";return}
+  const eventId=uuid();
+  if(window.fbq)fbq("track","Lead",{content_name:"FCA-1300 Gestão Tributária — dúvidas",content_ids:[CFG.COURSE_CODE]},{eventID:eventId});
+  await postLead({nome,email,telefone:digits(tel),event_id:eventId,origem_botao:"duvidas"});
+  f.reset();msg.textContent="Recebemos seu contato! A equipe da Extensão retornará em breve.";
+});
+}
+</script>
+</body>
+</html>

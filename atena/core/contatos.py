@@ -42,7 +42,25 @@ CONTATOS_OFICIAIS = {
         "whatsapp": False,
         "horario_atendimento": "14h às 22h",
     },
+    "secretaria_fca": {
+        "org": "Faculdade de Ciências Aplicadas (FCA) Unicamp",
+        "rotulo": "Extensão da FCA Unicamp (Diretoria de Pesquisa e Extensão)",
+        "telefone": "+551937016757",
+        "telefone_exibicao": "(19) 3701-6757",
+        "email": "extensao@fca.unicamp.br",
+        # Contatos publicados na LP do FCA-1300 (07/12/2026). Mesma trava do IE: sem
+        # confirmação de WhatsApp, "whatsapp": False — não reteste por conta própria.
+        "whatsapp": False,
+    },
 }
+
+# Prefixo do código do curso -> chave da secretaria do instituto. Fora daqui = FEQ.
+SECRETARIA_POR_PREFIXO = {"ECO": "secretaria_ie", "FCA": "secretaria_fca"}
+
+
+def chave_secretaria(codigo):
+    """Chave em CONTATOS_OFICIAIS da secretaria do instituto do curso."""
+    return SECRETARIA_POR_PREFIXO.get((codigo or "").split("-")[0].upper(), "secretaria")
 
 SITE = "https://extensao.feq.unicamp.br"
 INSTAGRAM = "@extensaofequnicamp"
@@ -51,7 +69,7 @@ INSTAGRAM = "@extensaofequnicamp"
 def secretaria_texto(codigo):
     """Frase com o contato da secretaria do instituto do curso, para o prompt do
     cérebro. Só chama de WhatsApp o número confirmado (`whatsapp: True`)."""
-    c = CONTATOS_OFICIAIS["secretaria_ie" if (codigo or "").upper().startswith("ECO") else "secretaria"]
+    c = CONTATOS_OFICIAIS[chave_secretaria(codigo)]
     canal = "WhatsApp" if c.get("whatsapp") else "telefone"
     return f"{c['rotulo']}: e-mail {c['email']} ou {canal} {c['telefone_exibicao']}"
 
@@ -60,8 +78,7 @@ def orientacao_matriculado(codigo):
     """Quem JÁ é matriculado fala com a secretaria do instituto do curso, não com o
     agente de captação (decisão do Vitor, 15/10/2026). Cancelamento/desistência só vale
     formalizado por e-mail. Texto pronto: entra no prompt e no fallback determinístico."""
-    ie = (codigo or "").upper().startswith("ECO")
-    c = CONTATOS_OFICIAIS["secretaria_ie" if ie else "secretaria"]
+    c = CONTATOS_OFICIAIS[chave_secretaria(codigo)]
     canal = "WhatsApp" if c.get("whatsapp") else "telefone"
     fones = " ou ".join(x for x in (c["telefone_exibicao"], c.get("telefone2_exibicao")) if x)
     horario = f" (atendimento das {c['horario_atendimento']})" if c.get("horario_atendimento") else ""

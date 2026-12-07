@@ -272,6 +272,12 @@ Reescrita **v2** (monólito modular `atena/`, ancoragem ontológica) implementad
   `guara.` e `referenciador.144.33.22.236.sslip.io` ao Google (Slack e links de clientes).
   As cópias paradas na Oracle têm `MIGRADO_PARA_GOOGLE.txt`.
 
+- ✅ **FCA-1300 (Gestão Tributária, FCA)** (07/12/2026, `specs/08` § FCA-1300): curso fora da
+  FEQ com LP própria `fca1300.extensaounicamp.com.br` (VM Google, Caddy, `lps/fca1300/`). Modal →
+  `/webhook/ponte` (`LPS_EXTERNAS`, evento `lp_externa` = CAPI Lead) → Extecamp; 1º contato do
+  agente na hora; sem régua/Verificação (sem ADM Cursos da FCA). Inserção no catálogo de produção:
+  `python3 atena/ops/inserir_fca1300.py --aplicar` + `sudo systemctl restart atena`.
+
 ## 10. Riscos e pendências abertas
 
 - **Service account do BigQuery (`agente-guara-bq@guara-db`) enxerga o projeto `guara-db`

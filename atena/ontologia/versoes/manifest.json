@@ -152,5 +152,12 @@
     "autor": "vitor",
     "motivo": "FEQ-1000: link público da Extecamp abriu, sai urlInscricaoLead",
     "pre_imagem": "catalogo_pre_v0022_1796046919.jsonld"
+  },
+  {
+    "versao": "v0023",
+    "ts": "2026-12-07T16:33:22",
+    "autor": "vitor",
+    "motivo": "insere FCA-1300 (Gestão Tributária, FCA) — LP externa",
+    "pre_imagem": "catalogo_pre_v0023_1796672002.jsonld"
   }
 ]

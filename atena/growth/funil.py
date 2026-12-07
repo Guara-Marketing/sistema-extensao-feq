@@ -19,6 +19,11 @@ EVENTO_CAPI = {"inicio_inscricao": "InitiateCheckout",
                # de verdade pra Meta, mas NÃO é checkout — não entra na régua de
                # recuperação nem na fila de Verificação da Central.
                "lista_espera": "Lead",
+               # LP EXTERNA (curso fora da FEQ com página própria, ex.: FCA-1300): o modal
+               # leva direto ao formulário da Extecamp e é a conversão da campanha. Lead
+               # com o MESMO event_id do Pixel (dedup). Fora de RECUPERAR_APOS_H e da fila
+               # de Verificação: não temos como conferir a inscrição desses cursos.
+               "lp_externa": "Lead",
                "inscricao_confirmada": "CompleteRegistration",
                "matricula_confirmada": "Purchase"}   # offline, com valor real (spec 16)
 # Eventos ADICIONAIS por tipo. Os conjuntos da Meta otimizam para Lead e a inscrição só

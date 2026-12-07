@@ -23,15 +23,15 @@ from rdflib.namespace import RDF
 AQUI = Path(__file__).parent
 FEQ = Namespace("https://feq.unicamp.br/ontologia#")
 
-# Prefixos de instituto no catálogo — FEQ (Extensão FEQ) e ECO (Instituto de
-# Economia, ver ECO-1100). Única fonte do padrão: ingestão, orquestrador,
+# Prefixos de instituto no catálogo — FEQ (Extensão FEQ), ECO (Instituto de
+# Economia, ver ECO-1100) e FCA (Faculdade de Ciências Aplicadas, ver FCA-1300). Única fonte do padrão: ingestão, orquestrador,
 # Bibliotecário, Ontologista e Revisor importam daqui em vez de cada um
 # hardcodar o próprio regex — foi assim que ECO ficou invisível a todos eles
 # de uma vez até este módulo existir. Novo instituto: acrescente o prefixo aqui.
 # Separador frouxo ("FEQ- 0480", "FEQ - 0480"): com `[-_\s]?` o hífen+espaço
 # escapava, o curso citado não entrava no prompt e o LLM inventava turma e carga
 # (lead wa-5511932445948, 15/10/2026).
-CODE_RE = re.compile(r"(FEQ|ECO)\s*[-_]?\s*(\d{3,4})", re.I)
+CODE_RE = re.compile(r"(FEQ|ECO|FCA)\s*[-_]?\s*(\d{3,4})", re.I)
 
 
 def normalizar_codigo(prefixo, numero):
@@ -43,7 +43,8 @@ def normalizar_codigo(prefixo, numero):
 # Unicamp" só quando o curso é mesmo da FEQ. Sem isso, um lead do ECO-1100 (Instituto
 # de Economia) recebia identidade e contato errados (ver specs/08 § "Cursos fora da FEQ").
 # Com a preposição já embutida (concordância: "da FEQ" vs "do Instituto de Economia").
-_INSTITUICOES = {"FEQ": "da Extensão FEQ Unicamp", "ECO": "do Instituto de Economia (IE) Unicamp"}
+_INSTITUICOES = {"FEQ": "da Extensão FEQ Unicamp", "ECO": "do Instituto de Economia (IE) Unicamp",
+                 "FCA": "da Extensão da Faculdade de Ciências Aplicadas (FCA) Unicamp"}
 
 
 def instituicao_do_codigo(codigo):
@@ -210,6 +211,10 @@ class Ontologia:
                 "taxa": str(self.g.value(plano, FEQ.taxaInscricao) or "") if plano else "",
                 # meio de pagamento da TAXA: o cérebro só cita meio que esteja aqui (spec 08)
                 "taxa_meios": str(self.g.value(plano, FEQ.meiosPagamentoTaxa) or "") if plano else "",
+                # Meios/condições da MENSALIDADE, quando o curso os publica (FCA-1300:
+                # boleto 20x, cartão até 12x, à vista). Ausente = não declarado: o cérebro
+                # não cita meio de pagamento que não esteja aqui (spec 08).
+                "formas": str(self.g.value(plano, FEQ.formasPagamento) or "") if plano else "",
             },
             "inscricoes_fim": fim_i.isoformat() if fim_i else None,
             # Data do boleto da inscrição (o lead pergunta "até quando pago?"). Some
@@ -230,6 +235,9 @@ class Ontologia:
             "url_inscricao": str(self.g.value(u, FEQ.urlInscricaoLead) or "") or str(
                 self.g.value(u, FEQ.urlExtecamp) or "").replace(
                 "/curso/dados/", "/curso/inscricao/"),
+            # Página do curso para mandar ao lead quando não há guia em PDF do instituto
+            # (cursos fora da FEQ com LP própria — FCA-1300). Some quando não declarada.
+            "pagina_curso": str(self.g.value(u, FEQ.urlPaginaCurso) or "") or None,
             "objetivo": str(self.g.value(u, FEQ.objetivo) or "") or None,
             "conteudo_programatico": str(self.g.value(u, FEQ.conteudoProgramatico) or "") or None,
             "descontos": str(self.g.value(u, FEQ.descontos) or "") or None,

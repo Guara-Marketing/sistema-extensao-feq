@@ -298,6 +298,14 @@ def _bloco_descontos(ctx):
             "DESCONTOS NUNCA ACUMULAM: cada um é isolado e vale um só por inscrição (ex.: quem "
             "é ex-aluno e paga à vista fica com o maior, não com a soma). Diga isso direto se "
             "perguntarem; não é caso de consultar_coordenacao. ")
+    cod = ((ctx.get("curso") or {}).get("codigo") or "")
+    if cod and not cod.upper().startswith("FEQ"):
+        # Os 10% de aluno/ex-aluno são política da Extensão FEQ — não valem para curso de
+        # outro instituto (ECO-1100, FCA-1300) sem estarem no campo 'descontos' dele.
+        base = ("DESCONTOS: este curso NÃO é da Extensão FEQ — a política de 10% para alunos e "
+                "ex-alunos da FEQ NÃO se aplica a ele. Só informe desconto que esteja no campo "
+                "'descontos' dos dados deste curso; sem isso, não prometa desconto nenhum e use "
+                "consultar_coordenacao se o lead pedir. ")
     if (ctx.get("curso") or {}).get("promocao"):
         return base + (
             "Este curso está EM CAMPANHA: o preço que você anuncia é o promocional, que já vem "
@@ -370,6 +378,25 @@ def _bloco_matriculado(ctx, fase):
             "informar normalmente.\n")
 
 
+def _bloco_material(ctx):
+    """Guia em PDF só existe para institutos com identidade em pdf_guia.INSTITUTOS
+    (fail-closed). Curso sem guia (FCA-1300) manda a página do curso, se houver —
+    senão o agente prometia "vou mandar o guia" e nada chegava ao lead."""
+    from atena.growth.pdf_guia import instituto   # import tardio: pdf_guia puxa a ponte
+    c = ctx.get("curso") or {}
+    if not c.get("codigo") or instituto(c["codigo"]):
+        return ("MATERIAL EM PDF: se o lead pedir um material formal do curso (PDF, apresentação, "
+                "guia, algo para 'analisar' ou 'mostrar para alguém'), diga na mensagem que você vai "
+                "mandar o guia completo em seguida e marque dados.anexo_guia=true — o sistema anexa o "
+                "PDF automaticamente após esta mensagem; NUNCA invente um link de download.\n")
+    pagina = c.get("pagina_curso")
+    return ("MATERIAL EM PDF: este curso NÃO tem guia em PDF — nunca prometa PDF nem marque "
+            "dados.anexo_guia. Se o lead pedir material do curso, "
+            + (f"mande a página do curso, copiada exatamente: {pagina} " if pagina else
+               "use os dados acima e ofereça tirar as dúvidas por aqui ")
+            + "— NUNCA invente um link de download.\n")
+
+
 def _system_prompt(ctx, lead_nome=None, precedentes="", fase=None):
     nome = (lead_nome or "").strip()
     # Instituto do curso DESTE lead — ECO-1100 é do Instituto de Economia, não da FEQ
@@ -404,7 +431,8 @@ def _system_prompt(ctx, lead_nome=None, precedentes="", fase=None):
         + _bloco_curso(ctx)
         + _bloco_matriculado(ctx, fase)
         + f"PORTFÓLIO COMPLETO (você conhece todos; a maioria é da FEQ, mas repare no "
-        f"código — ECO-1100 é do Instituto de Economia, não da FEQ; use p/ orientar e "
+        f"código — ECO-1100 é do Instituto de Economia e FCA-1300 é da Faculdade de Ciências "
+        f"Aplicadas (FCA), não da FEQ; use p/ orientar e "
         f"redirecionar sem misturar a identidade institucional):\n"
         f"{json.dumps(ctx.get('portfolio', []), ensure_ascii=False)}\n"
         + (citados + "\n" if citados else "")
@@ -437,10 +465,7 @@ def _system_prompt(ctx, lead_nome=None, precedentes="", fase=None):
         "intenção de fechar/dúvida fora da base.\n"
         "TROCA DE INTERESSE: se o lead demonstrar que o curso que quer é OUTRO do portfólio, "
         'retorne o código dele em dados.curso (ex.: "FEQ-0580") e siga a conversa nesse curso.\n'
-        "MATERIAL EM PDF: se o lead pedir um material formal do curso (PDF, apresentação, "
-        "guia, algo para 'analisar' ou 'mostrar para alguém'), diga na mensagem que você vai "
-        "mandar o guia completo em seguida e marque dados.anexo_guia=true — o sistema anexa o "
-        "PDF automaticamente após esta mensagem; NUNCA invente um link de download.\n"
+        + _bloco_material(ctx) +
         "LINK DE INSCRIÇÃO: use o campo 'url_inscricao' dos dados COPIADO CARACTERE POR "
         "CARACTERE. Ele já vem pronto — não monte, não converta, não troque o número da turma "
         "e não use o 'url_extecamp' (esse é a página de detalhes). Link com a turma errada leva "
@@ -451,7 +476,7 @@ def _system_prompt(ctx, lead_nome=None, precedentes="", fase=None):
         "os dados de matrícula); (2) ao final o lead aceita a taxa de inscrição e recebe o link "
         "de pagamento/boleto + o login da área do aluno; (3) com o pagamento reconhecido (boleto "
         "leva até 3 dias úteis) ele acessa a área do aluno para enviar os "
-        "documentos; (4) após o FIM das inscrições, a secretaria da FEQ envia por e-mail o 1º "
+        "documentos; (4) após o FIM das inscrições, a secretaria do curso envia por e-mail o 1º "
         "boleto do curso. Não invente etapas nem prazos além destes.\n"
         # ponytail: Enzo, 16/11/2026 — disse "recebi o boleto" e o agente respondeu que o
         # boleto não podia ser pago com cartão (ninguém perguntou, e não está nos dados)

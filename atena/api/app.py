@@ -2589,6 +2589,11 @@ def webhook_ponte():
     dados = {**(request.get_json(silent=True) or {}),
              "ip": request.remote_addr, "ua": request.headers.get("User-Agent", "")}
     r = ponte.processar(dados, EST, GRW, ADS, ING, ont=_ont())
+    # LP externa (FCA-1300, spec 08 § "Cursos fora da FEQ"): o lead já foi à Extecamp e
+    # nenhuma régua o alcança — o 1º contato do agente sai agora, só para card NOVO de
+    # curso aberto (mesmo critério da LP do ECO-1100). Em thread: a Meta não segura o 200.
+    if r.get("ok") and r.get("externa") and r.get("novo") and r.get("aberto"):
+        threading.Thread(target=_primeiro_contato, args=(r["card_id"],), daemon=True).start()
     # O "modo imediato" da verificação automática vivia aqui: com a régua de 2h nunca
     # tendo rodado, ele era o que fazia o 1º toque sair. Agora a régua roda de verdade
     # (op_recuperar no _operacoes), e quem parou na etapa 1 nem está na fila de

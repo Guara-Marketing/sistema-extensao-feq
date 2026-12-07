@@ -55,6 +55,32 @@ Prefixo de código novo (`ECO` vs `FEQ`) precisa estar em `atena.ontologia.servi
 é a única fonte do regex de código de curso; ingestão, orquestrador, Bibliotecário, Ontologista
 e Revisor importam de lá. O mesmo módulo também é a única fonte de `instituicao_do_codigo`.
 
+### FCA-1300 — Gestão Tributária (Faculdade de Ciências Aplicadas), 07/12/2026
+Segundo curso fora da FEQ: Formação de Especialistas da **FCA** (Limeira), com **LP própria**
+em `https://fca1300.extensaounicamp.com.br` (estática, VM Google 34.148.79.198, Caddy; fonte
+em `lps/fca1300/`). Fonte única dos dados: a LP aprovada pelo Vitor
+(`atena/ops/inserir_fca1300.py`, que insere o curso no catálogo via Versionamento). Mesmas
+travas do ECO-1100 (fora de `cursos_metas` → fora do WP, do Growth Engine e da coleta
+Extecamp: não temos acesso ao ADM Cursos da FCA), com estas diferenças:
+- **Entrada pelo `/webhook/ponte`** (não BigQuery): `ponte.LPS_EXTERNAS` aceita o curso sem
+  `cursos_metas`. O modal (nome + telefone + ciência "Formação de Especialistas, mensalidade
+  R$ 625,72 no boleto") grava o card (`optin_fonte = lp_fca1300`), registra **`lp_externa`**
+  (CAPI **Lead**, mesmo `event_id` do Pixel; um por pessoa) e devolve `redirect` = formulário
+  oficial `/curso/inscricao/FCA-1300/013`. A LP redireciona sem esperar o backend.
+- **Sem régua e sem Verificação**: `lp_externa` não está em `RECUPERAR_APOS_H` nem na fila —
+  não há como conferir a inscrição. Card novo de curso aberto recebe o **1º contato** do agente
+  na hora (`_primeiro_contato`, como o ECO-1100).
+- **Identidade/contato**: prefixo `FCA` em `CODE_RE`; agente "da Extensão da Faculdade de
+  Ciências Aplicadas (FCA) Unicamp"; secretaria `secretaria_fca` (extensao@fca.unicamp.br,
+  (19) 3701-6757, `whatsapp: False`).
+- **Campos novos** (opcionais): `planoPagamento.formasPagamento` (meios da mensalidade, quando
+  publicados — o cérebro só cita meio que esteja ali) e `urlPaginaCurso` (`pagina_curso`).
+- **Sem guia em PDF** (`pdf_guia.INSTITUTOS` sem FCA, fail-closed): o prompt manda a página do
+  curso em vez de prometer PDF. **Sem os 10% da FEQ**: a regra de desconto de ex-aluno só vale
+  para prefixo FEQ (corrige também o ECO-1100, que a recebia).
+- Taxa de inscrição e início das inscrições não constam na LP → fora do grafo.
+Testes: `atena/tests/test_fca1300.py`.
+
 ## Difusão de oferecimento contínuo (FEQ-1150)
 **FEQ-1150** ("Processos sob Controle: do PID ao MPC", inserido em 05/10/2026 a partir da
 página oficial `ins.extecamp.unicamp.br/curso/dados/FEQ-1150/001`) é o primeiro curso **da
