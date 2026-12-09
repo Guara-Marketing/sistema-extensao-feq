@@ -202,7 +202,7 @@ leu o TSV como CSV e partiu a linha nas vírgulas do nome e de "7,64%" (09/12/20
 - **Quem entra**: cards com `extecamp_json` do FEQ-0480 nas abas *inscritos* ou
   *matriculados* (cancelado não), com data de inscrição na Extecamp dentro de
   `promocao.inicio`–`promocao.fim` da ontologia. Prorrogou a promoção, a planilha segue.
-- **Colunas**: nome, curso, desconto. O percentual é derivado das `ofertas`:
+- **Colunas**: nome (sem a observação entre parênteses que a Extecamp às vezes traz), curso, desconto. O percentual é derivado das `ofertas`:
   parcelado = 1 − parcela promocional ÷ parcela de tabela (7,64%); à vista =
   `desconto_pct` (15%). Forma vinda da ficha da LP; quem se inscreveu direto na
   Extecamp sai com as duas opções ("7,64% se parcelado · 15% se à vista").

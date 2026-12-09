@@ -35,7 +35,7 @@ def test_lista_da_promocao():
            "19 PARCELA(S) DE R$ 799,90 ATRAVÉS DE BOLETO BANCÁRIO")
     _aluno("p2", "Bia Vista", "matriculados", "27/11/2026 09:00:00",
            "01 PARCELA(S) DE R$ 13.987,39 À VISTA, ATRAVÉS DE BOLETO BANCÁRIO")
-    _aluno("p3", "Caio Direto", "inscritos", "01/12/2026 08:00:00")
+    _aluno("p3", "Caio Direto (DEFICIENCIA FISICA, OBS.)", "inscritos", "01/12/2026 08:00:00")
     _aluno("x1", "Antes da Promo", "inscritos", "24/11/2026 08:29:19")
     _aluno("x2", "Cancelou", "cancelados", "29/11/2026 08:00:00")
     _aluno("x3", "Outro Curso", "inscritos", "29/11/2026 08:00:00", curso="FEQ-1000")

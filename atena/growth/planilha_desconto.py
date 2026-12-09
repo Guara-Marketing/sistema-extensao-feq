@@ -10,6 +10,7 @@ e os percentuais vêm da `promocao` da ontologia — prorrogou a promoção, a p
 A planilha puxa isto com =IMPORTDATA (o Google atualiza sozinho, ~1h): nenhuma
 credencial Google no VPS.
 """
+import re
 import json
 import datetime
 
@@ -30,6 +31,12 @@ def percentuais(c):
         elif o.get("n") and o.get("valor_parcela") and tab:
             parc = (1 - float(o["valor_parcela"]) / tab) * 100
     return parc, vista
+
+
+def nome_limpo(nome):
+    """A Extecamp às vezes traz observação da secretaria no nome ('FULANO (DEFICIÊNCIA…)'):
+    a planilha mostra só o nome. Parêntese sem fechar corta até o fim."""
+    return re.sub(r"\s+", " ", re.sub(r"\([^)]*(\)|$)", " ", nome or "")).strip()
 
 
 def _data(desde):
@@ -64,7 +71,7 @@ def linhas(est, grw, ont, curso="FEQ-0480"):
         else:   # inscreveu-se direto na Extecamp: a forma só aparece no termo
             desc = " · ".join(x for x in (parc is not None and _pct(parc) + " se parcelado",
                                           vista is not None and _pct(vista) + " se à vista") if x)
-        out.append((d, (l[1] or "").strip(), curso, desc))
+        out.append((d, nome_limpo(l[1]), curso, desc))
     return [r[1:] for r in sorted(out)]
 
 
@@ -78,5 +85,7 @@ if __name__ == "__main__":
                                   {"a_vista": "13987.39", "desconto_pct": 15}]}}
     p, v = percentuais(c)
     assert _pct(p) == "7,64%" and _pct(v) == "15%", (p, v)
+    assert nome_limpo("EZEQUIAS CARNEIRO (DEFICIENCIA, APENAS SEQUELAS.)") == "EZEQUIAS CARNEIRO"
+    assert nome_limpo("ANA (OBS) SILVA") == "ANA SILVA" and nome_limpo("BIA (sem fechar") == "BIA"
     assert _data("27/11/2026 10:00:01") == datetime.date(2026, 11, 27) and _data("") is None
     print("ok")
