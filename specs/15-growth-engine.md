@@ -196,6 +196,8 @@ Divulgação Extensão FEQ Unicamp* puxa a lista com `=IMPORTDATA` de
 `/planilha/feq-0480-desconto.tsv?t=<PLANILHA_TOKEN>` (o Google atualiza ~1h; sem
 credencial Google no VPS). Sem `PLANILHA_TOKEN`, a rota responde 404. Sem ninguém no período, responde a frase
 "Nenhuma inscrição…"; o `IFERROR` da fórmula fica só para falha de conexão.
+**A fórmula precisa do separador explícito**: `IMPORTDATA(url; CHAR(9))`. Sem ele o Google
+leu o TSV como CSV e partiu a linha nas vírgulas do nome e de "7,64%" (09/12/2026).
 
 - **Quem entra**: cards com `extecamp_json` do FEQ-0480 nas abas *inscritos* ou
   *matriculados* (cancelado não), com data de inscrição na Extecamp dentro de
