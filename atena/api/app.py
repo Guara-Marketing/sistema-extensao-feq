@@ -2960,6 +2960,14 @@ def _operacoes():
                               f"{len(rl['drift'])} editada(s) com deriva sinalizada", flush=True)
                 except Exception as e:
                     print(f"[operacoes] lp_auto falhou: {e}", flush=True)
+                try:   # espelho estático servido pelo Caddy enquanto o WP da FEQ estiver fora
+                    from atena.growth import site_estatico
+                    rs = site_estatico.gerar(GRW, ONTO.ont, EST)
+                    if rs["faltando_uploads"]:
+                        print(f"[operacoes] site_estatico: imagens faltando {rs['faltando_uploads'][:5]}",
+                              flush=True)
+                except Exception as e:
+                    print(f"[operacoes] site_estatico falhou: {e}", flush=True)
             # retentativa de entrega: recupera quem a Meta recusou (número na variante do
             # 9º dígito; pacing de marketing com espera + template complementar). A cada ~1h,
             # no horário comercial — o caminho manda template ao lead.
