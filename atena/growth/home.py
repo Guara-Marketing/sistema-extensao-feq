@@ -216,7 +216,7 @@ def _rodape(esp, ext):
         return f'        <div class="span-2 footer__col"><h3>{titulo}</h3><ul>{lis}</ul></div>'
     curto = lambda k: k["codigo"]  # nomes completos quebram a coluna em 4 linhas
     return "\n".join([
-        col("Especialização", [(curto(k), k["url"]) for k in esp[:4]]),
+        col("Formação de especialistas", [(curto(k), k["url"]) for k in esp[:4]]),
         col("Extensão", [(curto(k), k["url"]) for k in ext[:4]]),
         col("A Extensão", [("Como funciona", "#como-funciona"), ("Professores", "#professores"),
                            ("Ex-alunos", "#depoimentos"), ("Dúvidas", "#duvidas")]),
@@ -240,7 +240,7 @@ def render(g, ont, hoje=None, head_extra="", body_extra=""):
         "HEAD_EXTRA": head_extra, "BODY_EXTRA": body_extra, "LOGO": LOGO,
         "N_ABERTOS": len(abertos), "H_MIN": h_min, "H_MAX": h_max, "FLOAT": prox,
         "ESP_SUB": f"Os programas mais longos, de {e_min} a {e_max} horas." if e_min else "",
-        # ponytail: grade de 3; uma 4ª especialização pede --h 2 na seção
+        # ponytail: grade de 3; um 4º curso de formação de especialistas pede --h 2 na seção
         "ESPECIALISTAS": "\n".join(_tile_especialista(k) for k in esp[:3]),
         "EXT_FECHADOS": _fechados(ext), "FAQ_FOTO": FOTO_FAQ,
         "EXT_SUB": f"Cursos mais curtos, de {x_min} a {x_max} horas, sobre uma técnica ou ferramenta." if x_min else "",
@@ -313,6 +313,8 @@ if __name__ == "__main__":   # auto-checagem: python3 -m atena.growth.home
     assert _citacao("A b. Dois meses c. D e.", 4, desde="Dois meses") == "… Dois meses c. …"
     assert _situacao({"aberto": False, "recuperavel": True, "c": {}}).startswith("Fora do prazo")
     assert _situacao({"aberto": False, "recuperavel": False, "c": {}}) == "Lista de espera"
+    # a FEQ não usa "especialização" (soa lato sensu): o termo é "formação de especialistas"
+    assert "specializa" not in TEMPLATE.read_text()
     assert _citacao(" ".join(["x"] * 50), 40).endswith("…")
     from atena.growth.db import Growth
     from atena.ontologia.servico import Ontologia
