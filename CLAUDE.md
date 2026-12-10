@@ -284,7 +284,9 @@ Reescrita **v2** (monólito modular `atena/`, ancoragem ontológica) implementad
   em `xaveco.nuvem.feq.unicamp.br`. Espelho estático pronto no VPS Oracle
   (`atena/growth/site_estatico.py`, regenerado no tick horário; Caddy em
   `/etc/caddy/cursos-extensao.caddy`; teste em `cursos-extensao.144.33.22.236.sslip.io`).
-  Pedido ao SIFEQ: trocar o CNAME de `cursos-extensao` por A → 144.33.22.236. Fica fora:
+  **No ar desde 10/12/2026**: o SIFEQ trocou o CNAME por A → 144.33.22.236 (cert Let's
+  Encrypt emitido pelo Caddy; vence 10/03/2027, renova sozinho). Enquanto isso, o deploy WP
+  (`lp_auto`/`wp_deploy_bridge`) bate no nosso Caddy e falha sem efeito. Fica fora:
   as páginas institucionais do WP (viram 302 para a home). Caddy desta VM não tem
   `reload`: mudança de bloco exige `systemctl restart caddy`. Quando o WP voltar,
   decidir se o DNS volta — o deploy WP (`wp_deploy_bridge`) segue intacto.
