@@ -226,7 +226,8 @@ Com o WordPress da FEQ fora do ar, `cursos-extensao.feq.unicamp.br` é servido p
 (`atena/growth/site_estatico.py`). A home desse espelho é uma página completa
 inspirada no portal do PET EQ (redesenho de 10/12/2026, a pedido do Vitor: "efeito
 uau"; no mesmo dia, para não ficar igual ao PET, saíram a lente e a fonte Montserrat e o
-P&ID virou um processo próprio; títulos em Space Grotesk, texto em Inter):
+P&ID virou um processo próprio; títulos em Space Grotesk, texto em Inter; como nas LPs, tudo de canto reto, sem
+arredondamento em botão, card ou foto, e os grifos são traço de giz verde-água, filtro SVG `#giz`):
 `atena/web/home/home.html` + `kit/home.css` + `kit/home.js` (JS puro, sem
 dependência) + `pid.svg`, preenchidos por `atena/growth/home.py` a cada tick horário.
 Tudo o que muda vem da ontologia:
