@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR" data-type="service" data-radius="soft" data-buttons="tonal" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Extensão FEQ Unicamp: cursos de engenharia química para profissionais</title>
+<meta name="description" content="Especialização e extensão da Faculdade de Engenharia Química da Unicamp, a distância. {{N_ABERTOS}} cursos com inscrições abertas, de {{H_MIN}} a {{H_MAX}} horas.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Extensão FEQ Unicamp: cursos de engenharia química para profissionais">
+<meta property="og:description" content="Especialização e extensão da Faculdade de Engenharia Química da Unicamp, a distância.">
+<meta property="og:image" content="https://cursos-extensao.feq.unicamp.br/assets/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon.png" type="image/png">
+<meta name="theme-color" content="#f7f9fc">
+<link rel="canonical" href="https://cursos-extensao.feq.unicamp.br/">
+<meta name="site-kind" content="other">
+<meta name="page-type" content="service">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400..700&family=Libre+Franklin:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #f7f9fc; --p-surface: #eaf1f8; --p-ink: #0b3550; --p-muted: #4f6b80;
+  --p-accent: #065baa; --p-accent-ink: #f7f9fc; --p-action: #065baa; --p-action-ink: #f7f9fc;
+  --p-inv-bg: #0b3550; --p-inv-surface: #1d415b; --p-inv-ink: #f7f9fc; --p-inv-muted: #a0b0bd;
+  --p-inv-accent: #f7f9fc; --p-inv-accent-ink: #0b3550; --p-inv-action: #f7f9fc; --p-inv-action-ink: #0b3550;
+  --font-display: "Source Serif 4", Georgia, serif;
+  --font-text: "Libre Franklin", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.02em;
+  --display-tracking-xl: -0.026em;
+  --ly-scale: 0.98;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/moments/word-highlight/moment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
+<style>
+  .nav__logo img { height: 40px; width: auto; display: block; }
+  .rows__name a { color: inherit; text-decoration: none; }
+  .rows__name a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 639px) { .nav__logo img { height: 24px; } #como-funciona .card .panel { --p-h: 180px; }
+    /* no celular o bloco foto+texto cresce com o conteúdo em vez de encolher até a base 0 e vazar */
+    main > section > .wrap > .grid.fill { flex: 1 0 auto; } }
+  /* até 400px o botão do topo não cabe ao lado do logo; o mesmo botão está logo abaixo, no hero */
+  @media (max-width: 359px) { .nav .nav__bar .nav__actions { display: none; } }
+  #como-funciona .panel--icone { display: grid; place-items: center; background: var(--p-surface); }
+  #depoimentos .split-col > .frame--fill { flex: 1 1 0; height: auto; min-height: 240px; }
+  #como-funciona .panel { --p-h: 300px; }
+  /* tablet: os passos empilham (2 + 1) e pedem duas telas; os 8 rostos ficam 4 por linha */
+  @media (min-width: 640px) and (max-width: 1279px) { #como-funciona { --h: 2; } }
+  @media (min-width: 1024px) and (max-width: 1279px) { #extensao { --h: 2; } }
+</style>
+{{HEAD_EXTRA}}
+</head>
+<!-- type: service
+     deal: hero split, nav nav-centre, close close-photo, footer footer-columns, rhythm dark-band, buttons tonal,
+           mark: o logo da FEQ (ring dealt, not used), grounds none
+     palette: start.mjs brand com as cores da FEQ (#065BAA, #0B3550), pairing source-serif (schibsted falhou hero-lines)
+     moments: word-highlight in #ensino
+     Gerado por atena/growth/home.py: cada chave entre chaves duplas vem da ontologia (cursos, preços, prazos, professores). -->
+<body>
+{{BODY_EXTRA}}
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Pular para o conteúdo</a>
+    <a class="nav__logo" href="#top"><img src="{{LOGO}}" alt="Extensão FEQ Unicamp" width="171" height="40"></a>
+    <nav class="nav__links" aria-label="Principal">
+      <div class="nav__item"><a class="nav__link" href="#cursos">Especialização</a></div>
+      <div class="nav__item"><a class="nav__link" href="#extensao">Extensão</a></div>
+      <div class="nav__item"><a class="nav__link" href="#professores">Professores</a></div>
+      <div class="nav__item"><a class="nav__link" href="#duvidas">Dúvidas</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#cursos">Ver cursos abertos</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>{{N_ABERTOS}} cursos com inscrições abertas</p>
+        <h1 id="hero-h">Cursos da Unicamp para engenheiros</h1>
+        <p class="hero__lead">Especialização e extensão da Faculdade de Engenharia Química, a distância, com professores da FEQ e engenheiros da indústria. Cursos de {{H_MIN}} a {{H_MAX}} horas, pagos em boletos mensais.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#cursos">Ver cursos abertos<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="/contatos/">Falar com a secretaria</a></div>
+      </div>
+      <div class="hero__media span-6 start-7">
+        <img src="assets/img/photo-f128138756-1280.jpg" srcset="assets/img/photo-f128138756-500.jpg 500w, assets/img/photo-f128138756-960.jpg 960w, assets/img/photo-f128138756-1280.jpg 1280w" sizes="(max-width: 639px) 100vw, 1080px" width="1280" height="853" alt="Colunas e torres de uma refinaria iluminadas à noite" style="--ly-pos: 50% 50%" fetchpriority="high" decoding="async" data-source="stand-in" data-subject="planta de processo química">
+        {{FLOAT}}
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="cursos" aria-labelledby="cursos-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="cursos-h">Formação de especialistas. <span class="muted">{{ESP_SUB}}</span></h2>
+      </div>
+      <div class="grid">
+{{ESPECIALISTAS}}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="extensao" style="--hm: 2" aria-labelledby="extensao-h">
+    <div class="wrap"><div class="grid grid--top fill">
+      <div class="span-6">
+        <div class="section-head">
+          <h2 id="extensao-h">Cursos de extensão e difusão</h2>
+          <p>{{EXT_SUB}}</p>
+        </div>
+        <ul class="rows">
+{{EXTENSAO}}
+        </ul>
+{{EXT_FECHADOS}}
+      </div>
+      <div class="frame frame--photo frame--fill span-6 start-7">
+        <img class="frame__img" src="{{EXT_FOTO}}" alt="Pesquisadora ajusta um microscópio eletrônico no laboratório" loading="lazy" data-source="client" data-subject="laboratório">
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section statement ground-inverse" id="ensino" data-moment="word-highlight" aria-label="Quem ensina">
+    <div class="wrap">
+      <p class="t-label">Quem ensina</p>
+      <p class="mo-wh__text">As aulas são dadas por professores da Faculdade de Engenharia Química da <strong>Unicamp</strong> e por engenheiros que trabalham na Petrobras e na 3M. Nossos ex-alunos estão em empresas como Braskem, Solvay e EMS.</p>
+    </div>
+  </section>
+
+  <section class="section" id="como-funciona" style="--hm: 2" aria-labelledby="passos-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="passos-h">Inscrição em 3 passos. <span class="muted">A matrícula é feita na Extecamp, a escola de extensão da Unicamp.</span></h2>
+      </div>
+      <div class="grid">
+        <article class="card card--row span-4">
+          <span class="step-num">1</span>
+          <h3>Faça a pré-inscrição no curso</h3>
+          <p>Na página do curso você confirma o requisito, a forma de pagamento e as datas.</p>
+          <div class="panel"><img class="frame__img" src="{{PASSO1}}" alt="Engenheiro trabalha em dois monitores com gráficos de processo" loading="lazy"></div>
+        </article>
+        <article class="card card--row span-4">
+          <span class="step-num">2</span>
+          <h3>Conclua a ficha com a secretaria</h3>
+          <p>Um consultor confere seus dados pelo WhatsApp e envia o link da Extecamp.</p>
+          <div class="panel panel--icone"><img src="assets/icons/whatsapp.svg" alt="WhatsApp" width="96" height="96" loading="lazy"></div>
+        </article>
+        <article class="card card--row span-4">
+          <span class="step-num">3</span>
+          <h3>Assista às aulas e receba o documento</h3>
+          <p>No fim, a Unicamp emite o certificado ou a declaração do seu curso.</p>
+          <div class="panel"><img class="frame__img" src="{{PASSO3}}" alt="Modelo de certificado de curso de extensão da Unicamp" loading="lazy"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="professores" aria-labelledby="prof-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="prof-h">Professores da FEQ e da indústria. <span class="muted">Cada página de curso lista o time completo.</span></h2>
+      </div>
+      <div class="grid">
+{{PROFS}}
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="depoimentos" aria-labelledby="dep-h">
+    <div class="wrap"><div class="grid grid--top fill">
+{{DEPOIMENTO}}
+    </div></div>
+  </section>
+
+  <section class="section" id="duvidas" aria-labelledby="duvidas-h">
+    <div class="wrap grid grid--top">
+      <div class="span-6">
+        <div class="section-head"><h2 id="duvidas-h">Dúvidas sobre a inscrição nos cursos</h2></div>
+        <div class="faq">
+{{FAQ}}
+        </div>
+      </div>
+      <div class="frame frame--photo span-6 start-7" style="--ratio: 75%"><img class="frame__img" src="{{FAQ_FOTO}}" alt="Plataforma de petróleo no mar ao entardecer" loading="lazy" data-source="client" data-subject="plataforma offshore"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contato" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--photo">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Escolha seu curso na Unicamp</h2><p class="t-lead">{{CLOSE_LINE}}</p></div>
+        <a class="btn btn--primary" href="#cursos">Ver cursos abertos<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <div class="close__media"><img src="{{CLOSE_FOTO}}" alt="Refinaria ao pôr do sol" loading="lazy" data-source="client" data-subject="planta de processo"></div>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><img src="{{LOGO}}" alt="Extensão FEQ Unicamp" width="171" height="40" loading="lazy"></a>
+          <p class="footer__lede">Cursos de extensão da Faculdade de Engenharia Química da Unicamp, em Campinas.</p>
+        </div>
+{{FOOTER_COLS}}
+      </div>
+      <div class="footer__legal">
+        <span>&copy; {{ANO}} Extensão FEQ Unicamp</span>
+        <a class="credits" href="/creditos/">{{CREDITOS}}</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>

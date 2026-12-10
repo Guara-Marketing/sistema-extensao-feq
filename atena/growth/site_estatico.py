@@ -26,6 +26,7 @@ import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
+from atena.growth import home
 from atena.growth import ponte
 from atena.growth import wp_deploy_bridge as WP
 
@@ -39,13 +40,17 @@ GTM_IDS = ("GTM-WPXLCWJ", "GTM-PV565RMB")
 _UPLOAD_RE = re.compile(re.escape(DOMINIO) + r"(/wp-content/uploads/[^\"'\s)<>]+)")
 
 
-def _head_extra():
-    gtm = "".join(
+def _gtm():
+    return "".join(
         "<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),"
         "event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),"
         "dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;"
         f"f.parentNode.insertBefore(j,f);}})(window,document,'script','dataLayer','{i}');</script>\n"
         for i in GTM_IDS)
+
+
+def _head_extra():
+    gtm = _gtm()
     # Montserrat vinha do tema do WP; sem ela o texto cai no Helvetica
     return ('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
             '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800'
@@ -66,13 +71,22 @@ def _documento(titulo, corpo, noindex=False):
             f'{robots}<title>{titulo}</title>\n{_head_extra()}</head>\n<body>\n{corpo}\n</body>\n</html>\n')
 
 
-def _home(g, ont):
-    return _documento("Extensão FEQ Unicamp — Cursos",
-                      ponte.home_cabecalho_html()
-                      + '<div style="padding-top:5rem"><h1 id="cursos" style="font-size:2.2rem;'
-                        'font-weight:800;color:#065BAA;text-align:center;margin:2rem 1rem 0">'
-                      + WP.HOME_TITULO + '</h1>'
-                      + (ponte.home_cursos_html(g, ont) or "") + '</div>')
+CREDITOS_HTML = (
+    '<main style="max-width:44rem;margin:4rem auto;padding:0 1.5rem;line-height:1.6">'
+    '<h1>Créditos das fotos</h1>'
+    '<p>As fotos dos cursos, dos professores e dos laboratórios são da FEQ Unicamp.</p>'
+    '<p>Foto da página inicial (refinaria à noite): '
+    '<a href="https://commons.wikimedia.org/wiki/File:Kashima-Oil_East-gate_Night.jpg">Kashima-Oil East-gate Night</a>, '
+    'de MaedaAkihiko, Wikimedia Commons, licença '
+    '<a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.</p>'
+    '<p><a href="/">Voltar para a página inicial</a></p></main>')
+
+
+def _home(g, ont, saida):
+    """Home nova (atena/growth/home.py + atena/web/home/): a kit da página vai junto."""
+    home.copiar_assets(saida)
+    _escrever(saida, "creditos", _documento("Créditos das fotos — Extensão FEQ Unicamp", CREDITOS_HTML, True))
+    return home.render(g, ont, head_extra=_gtm())
 
 
 def _escrever(saida, rota, html):
@@ -123,8 +137,9 @@ def gerar(g, ont, est=None, saida=SAIDA):
             (ponte.CONTATO_SLUG, "Contatos", ponte.pagina_contato_html(), False)):
         htmls.append(_documento(titulo, corpo, noindex))
         _escrever(saida, rota, htmls[-1])
-    htmls.append(_home(g, ont))
-    _escrever(saida, "", htmls[-1])
+    htmls.append(_home(g, ont, saida))
+    # caminho relativo à raiz: a home funciona igual no sslip, no domínio e no checker local
+    _escrever(saida, "", home.otimizar_imagens(htmls[-1].replace(DOMINIO + "/wp-content/", "/wp-content/"), saida))
     (saida / "_redir.caddy").write_text(_redirecionamentos(cursos))
     return {"paginas": len(htmls), "lps": len(paginas),
             "faltando_uploads": _espelhar_uploads(saida, htmls), "saida": str(saida)}

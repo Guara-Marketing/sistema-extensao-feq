@@ -219,6 +219,28 @@ carimbo de versão (`<!-- FEQ-CARDS-CURSOS v=<hash8> -->`): o deploy só respond
 a home no Elementor e clicar em *Update* (ou Elementor › Ferramentas › Regenerar
 arquivos e dados). Mexer no `post_content` não adianta — quem renderiza é o Elementor.
 
+
+### 3e. Home nova do espelho estático (10/12/2026)
+
+Com o WordPress da FEQ fora do ar, `cursos-extensao.feq.unicamp.br` é servido pelo VPS
+(`atena/growth/site_estatico.py`). A home desse espelho deixou de ser cabeçalho + grade de
+cards: virou uma página completa, desenhada com o design-taste-frontend
+(`atena/web/home/home.html` + a kit enxuta em `atena/web/home/kit/`) e preenchida por
+`atena/growth/home.py` a cada tick horário. Tudo o que muda vem da ontologia:
+
+- hero: quantos cursos estão abertos, faixa de horas, o próximo prazo (cartão flutuante);
+- **Formação de especialistas** (tiles com foto, preço e prazo) e **extensão e difusão**
+  (lista com preço; sem turma = uma linha com links para a lista de espera). Os três
+  estados do §3d valem aqui também: preço só com turma aberta, `recuperavel` = "Fora do
+  prazo: peça uma vaga";
+- depoimento em destaque (Juliana Panizza) com o número que **a própria frase** traz
+  ("2 meses"); sem a frase na ontologia, o bloco some;
+- FAQ: requisito (lista quem aceita ensino médio) e taxa (por tipo) calculados.
+
+As fotos do WordPress são reduzidas para 900 px em `assets/img/otm/` (`home.otimizar_imagens`,
+Pillow). Créditos da foto do hero (Wikimedia Commons, CC BY-SA 4.0) em `/creditos/`.
+`python3 -m atena.growth.home` roda a auto-checagem.
+
 ### 3e. Datas: prorrogação × turma nova
 
 `Ontologista.propor_datas()` cobre o caso "a Extecamp esticou o prazo e empurrou o

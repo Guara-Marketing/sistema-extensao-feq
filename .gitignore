@@ -11,3 +11,6 @@ __pycache__/
 *.pyc
 .DS_Store
 /tmp/
+
+# design-taste-frontend: histórico do sorteio e do gate (local)
+atena/web/home/.taste-skill/
