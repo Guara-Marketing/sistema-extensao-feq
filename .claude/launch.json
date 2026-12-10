@@ -4,8 +4,30 @@
     {
       "name": "central",
       "runtimeExecutable": "env",
-      "runtimeArgs": ["ATENA_DEV=1", "ATENA_JANELA_LIVRE=1", "PORT=8096", "WHATSAPP_TOKEN=", "META_PAGE_TOKEN=", "python3", "atena/api/app.py"],
+      "runtimeArgs": [
+        "ATENA_DEV=1",
+        "ATENA_JANELA_LIVRE=1",
+        "PORT=8096",
+        "WHATSAPP_TOKEN=",
+        "META_PAGE_TOKEN=",
+        "python3",
+        "atena/api/app.py"
+      ],
       "port": 8096
+    },
+    {
+      "name": "site-estatico",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8097",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "atena/data/site_estatico"
+      ],
+      "port": 8097
     }
   ]
 }

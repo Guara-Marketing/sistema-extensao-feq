@@ -223,23 +223,30 @@ arquivos e dados). Mexer no `post_content` não adianta — quem renderiza é o 
 ### 3e. Home nova do espelho estático (10/12/2026)
 
 Com o WordPress da FEQ fora do ar, `cursos-extensao.feq.unicamp.br` é servido pelo VPS
-(`atena/growth/site_estatico.py`). A home desse espelho deixou de ser cabeçalho + grade de
-cards: virou uma página completa, desenhada com o design-taste-frontend
-(`atena/web/home/home.html` + a kit enxuta em `atena/web/home/kit/`) e preenchida por
-`atena/growth/home.py` a cada tick horário. Tudo o que muda vem da ontologia:
+(`atena/growth/site_estatico.py`). A home desse espelho é uma página completa na
+linguagem do portal do PET EQ (redesenho de 10/12/2026, a pedido do Vitor: "efeito
+uau"): `atena/web/home/home.html` + `kit/home.css` + `kit/home.js` (JS puro, sem
+dependência) + `pid.svg`, preenchidos por `atena/growth/home.py` a cada tick horário.
+Tudo o que muda vem da ontologia:
 
-- hero: quantos cursos estão abertos, faixa de horas, o próximo prazo (cartão flutuante);
-- **Formação de especialistas** (tiles com foto, preço e prazo) e **extensão e difusão**
-  (lista com preço; sem turma = uma linha com links para a lista de espera). Os três
-  estados do §3d valem aqui também: preço só com turma aberta, `recuperavel` = "Fora do
-  prazo: peça uma vaga";
+- **hero escuro**: P&ID animado (entradas Especialistas/Extensão/Difusão → Engenheiros/
+  Indústria) e uma lente que revela a foto do curso; a última linha do título alterna
+  entre as áreas dos cursos abertos (`AREAS` em `home.py`; curso aberto sem área fica
+  fora só do hero), com a foto e o atalho (código + prazo) trocando junto. Contadores:
+  cursos abertos, formações de especialistas abertas, horas do maior curso;
+- **carrossel de cursos** (todos, abertos primeiro) com filtros por tipo e lista de
+  espera. Os três estados do §3d valem aqui: preço só com turma aberta, `recuperavel` =
+  "Fora do prazo: peça uma vaga", sem turma = "Lista de espera";
+- quem ensina (manifesto) + inscrição em 3 passos; três professores com retrato de estúdio;
 - depoimento em destaque (Juliana Panizza) com o número que **a própria frase** traz
-  ("2 meses"); sem a frase na ontologia, o bloco some;
+  ("2 meses"; sem a frase na ontologia, o bloco some) e os demais depoimentos em fileiras;
 - FAQ: requisito (lista quem aceita ensino médio) e taxa (por tipo) calculados.
 
-As fotos do WordPress são reduzidas para 900 px em `assets/img/otm/` (`home.otimizar_imagens`,
-Pillow). Créditos da foto do hero (Wikimedia Commons, CC BY-SA 4.0) em `/creditos/`.
-`python3 -m atena.growth.home` roda a auto-checagem.
+Sem JS a página funciona inteira (lente parada, carrossel vira lista com scroll-snap);
+com movimento reduzido nada se move e nada fica escondido. CSS/JS levam `?v=<hash do
+conteúdo>` para furar o cache do visitante. As fotos do WordPress são reduzidas para
+900 px em `assets/img/otm/` (`home.otimizar_imagens`, Pillow).
+`python3 -m atena.growth.home` roda a auto-checagem (inclui: nunca "especialização").
 
 ### 3e. Datas: prorrogação × turma nova
 

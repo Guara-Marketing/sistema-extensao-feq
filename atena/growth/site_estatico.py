@@ -71,21 +71,9 @@ def _documento(titulo, corpo, noindex=False):
             f'{robots}<title>{titulo}</title>\n{_head_extra()}</head>\n<body>\n{corpo}\n</body>\n</html>\n')
 
 
-CREDITOS_HTML = (
-    '<main style="max-width:44rem;margin:4rem auto;padding:0 1.5rem;line-height:1.6">'
-    '<h1>Créditos das fotos</h1>'
-    '<p>As fotos dos cursos, dos professores e dos laboratórios são da FEQ Unicamp.</p>'
-    '<p>Foto da página inicial (refinaria à noite): '
-    '<a href="https://commons.wikimedia.org/wiki/File:Kashima-Oil_East-gate_Night.jpg">Kashima-Oil East-gate Night</a>, '
-    'de MaedaAkihiko, Wikimedia Commons, licença '
-    '<a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.</p>'
-    '<p><a href="/">Voltar para a página inicial</a></p></main>')
-
-
 def _home(g, ont, saida):
     """Home nova (atena/growth/home.py + atena/web/home/): a kit da página vai junto."""
     home.copiar_assets(saida)
-    _escrever(saida, "creditos", _documento("Créditos das fotos — Extensão FEQ Unicamp", CREDITOS_HTML, True))
     return home.render(g, ont, head_extra=_gtm())
 
 

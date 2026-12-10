@@ -1,11 +1,13 @@
 """Home de cursos-extensao.feq.unicamp.br (espelho estático, specs/17 §3d).
 
-O desenho está em atena/web/home/home.html (feito com o design-taste-frontend); aqui
+O desenho está em atena/web/home/home.html (linguagem do portal do PET EQ: P&ID animado,
+lente, carrossel, manifesto, depoimentos em fileiras); aqui
 só se preenche cada {{CHAVE}} com a ontologia: cursos abertos, preço, prazo, horas,
 professores e depoimentos. O tick horário regenera, então prazo vencido ou preço
 novo chegam sozinhos. Nada de número escrito à mão no template.
 """
 import datetime
+import hashlib
 import html
 import pathlib
 import re
@@ -16,6 +18,7 @@ from atena.core.contatos import INSTAGRAM
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1] / "web" / "home"
 TEMPLATE = RAIZ / "home.html"
+PID = RAIZ / "pid.svg"          # o P&ID do hero, rotulado para a FEQ
 ESPEC = "Formação de Especialistas"
 _UP = P._UPLOADS
 
@@ -25,17 +28,20 @@ PROFESSORES = ["Flavio Vasconcelos da Silva", "Leonardo Vasconcelos Fregolente",
                "Savio Souza Venancio Vianna"]
 # O depoimento em destaque e o número que ele mesmo traz (quote-stat). Some se o texto
 # sair da ontologia: o número nunca aparece sem a frase que o sustenta.
-DEPOIMENTO = {"nome": "Juliana Panizza", "trecho": "Dois meses depois",
-              "stat": "2 meses", "stat_txt": "do fim do curso ao emprego de analista de projetos"}
-FOTO_FAQ = f"{_UP}/2024/07/offshore.jpg"
-FOTO_DEPOIMENTO = f"{_UP}/2024/08/risk.png"   # o curso dela: confiabilidade e segurança de processos
-FOTO_EXTENSAO = f"{_UP}/2025/05/microscopio-eletronico-766x1024-1.jpeg"
-FOTO_PASSOS = (f"{_UP}/2025/08/engineer-working-on-chip-development-"
-               "2025-03-06-13-42-24-utc-scaled.jpg",
-               f"{_UP}/2025/06/Modelo-Declaracao-Curso-de-Difusao-a-Distancia-1.pdf-2.png")
+DEPOIMENTO = {"nome": "Juliana Panizza", "trecho": "Dois meses depois", "stat": "2 meses",
+              "stat_n": 2, "stat_un": "meses", "stat_txt": "do fim do curso ao emprego de analista de projetos"}
+# A última linha do título ("para quem trabalha com …") alterna entre as áreas dos cursos
+# abertos; sob a lente, a foto do curso. Curso aberto sem área aqui fica fora do hero (e só dele).
+AREAS = {
+    "FEQ-0480": "inteligência artificial", "FEQ-0360": "segurança de processos",
+    "FEQ-1000": "processos químicos", "FEQ-0670": "simulação molecular",
+    "FEQ-0295": "reservatórios", "FEQ-0331": "análise de riscos",
+    "FEQ-0580": "otimização", "FEQ-0499": "eficiência energética",
+    "FEQ-1150": "controle de processos",
+}
 FOTO_FECHO = f"{_UP}/2024/01/engenharia-de-processos-1.jpg"
 LOGO = P.LOGO_URL_DEFAULT
-CREDITOS = "Fotos: FEQ Unicamp e Wikimedia Commons"
+CREDITOS = "Fotos: FEQ Unicamp"
 
 
 def _e(v):
@@ -91,58 +97,60 @@ def _situacao(k):
     return "Fora do prazo: peça uma vaga" if k["recuperavel"] else "Lista de espera"
 
 
-def _tile_especialista(k):
+def _tipo(k):
+    t = k["c"].get("tipo") or ""
+    return "Formação de especialistas" if t == ESPEC else ("Difusão" if "Difus" in t else "Extensão")
+
+
+def _grupos(k):
+    g = ["especialistas" if k["c"].get("tipo") == ESPEC else "extensao"]
+    if not k["aberto"] and not k["recuperavel"]:
+        g.append("espera")
+    return " ".join(g)
+
+
+def _card(k):
     c = k["c"]
-    fatos = " · ".join(x for x in (f'{k["horas"]} horas' if k["horas"] else "",
-                                   c.get("formato_aulas_resumo") or "", _prazo(k)) if x)
-    preco = _situacao(k)
     img = P.CURSO_IMAGEM.get(k["codigo"], FOTO_FECHO)
-    return (f'        <a class="tile span-4" href="{k["url"]}">'
-            f'<span class="tile__media"><img src="{img}" alt="" loading="lazy"></span>'
-            f'<span class="tile__head"><h3>{_e(k["nome"])}</h3></span>'
-            f'<p class="tile__price"><strong>{_e(preco)}</strong></p>'
-            f'<p class="tile__facts">{_e(fatos)}</p></a>')
+    tags = "".join(f"<li>{_e(t)}</li>" for t in (_tipo(k), f'{k["horas"]} horas' if k["horas"] else "") if t)
+    if k["aberto"]:
+        status = f'<span class="status" data-status="aberto">{_e(_prazo(k).capitalize())}</span>'
+    else:
+        status = f'<span class="status">{_e(_situacao(k))}</span>'
+    return (f'        <li class="cf-slide" data-cf-slide data-name="{_e(k["nome"])}" data-grupos="{_grupos(k)}">'
+            f'<article class="card"><div class="card-media"><img src="{img}" alt="" loading="lazy" draggable="false"></div>'
+            f'<div class="card-body"><ul class="tags">{tags}</ul><h3>{_e(k["nome"])}</h3>'
+            f'<p class="preco">{_e(_situacao(k)) if k["aberto"] else ""}</p>'
+            f'<p class="fatos">{_e(c.get("formato_aulas_resumo") or "")}</p>'
+            f'<div class="card-foot">{status}<a href="{k["url"]}" draggable="false">Ver o curso'
+            f'<span class="visually-hidden"> {_e(k["nome"])}</span></a></div></div></article></li>')
 
 
-def _linha_extensao(k):
-    valor = _situacao(k)
-    # ponytail: sem linha de fatos (horas/prazo): oito linhas com ela não cabem numa tela
-    return (f'          <li><span class="rows__name"><a href="{k["url"]}">{_e(k["nome"])}</a></span>'
-            f'<span class="rows__value">{_e(valor)}</span></li>')
-
-
-def _fechados(ext):
-    """Cursos sem turma: uma linha só, com link para a lista de espera de cada um."""
-    f = [k for k in ext if not k["aberto"] and not k["recuperavel"]]
-    if not f:
-        return ""
-    links = ", ".join(f'<a class="link" href="{k["url"]}">{_e(k["codigo"])}</a>' for k in f)
-    return f'        <p class="t-small muted">Sem turma aberta, com lista de espera: {links}.</p>'
-
-
-def _float(abertos):
-    datados = [k for k in abertos if not k["c"].get("continuo") and k["c"].get("inscricoes_fim")]
-    if not datados:
-        return ""
-    k = min(datados, key=lambda k: k["c"]["inscricoes_fim"])
-    return ('<div class="ly-float"><div class="ly-float__row"><span class="ly-live">Próximo prazo</span>'
-            f'<span>{P._ddmm(k["c"]["inscricoes_fim"])}</span></div>'
-            f'<div class="ly-float__title">{_e(k["codigo"])}: {_e(k["nome"])}</div></div>')
+def _hero(abertos):
+    """Frase do título, foto sob a lente e atalho do curso: um trio por curso aberto com área."""
+    itens = [k for k in abertos if k["codigo"] in AREAS]
+    frases, fotos, chips = [], [], []
+    for i, k in enumerate(itens):
+        on = " is-on" if i == 0 else ""
+        img = P.CURSO_IMAGEM.get(k["codigo"], FOTO_FECHO)
+        frases.append(f'            <span class="phrase{on}" data-phrase>{_e(AREAS[k["codigo"]])}.</span>')
+        fotos.append(f'      <div class="photo{on}" data-photo><img src="{img}" alt="" data-hero '
+                     f'loading="{"eager" if i == 0 else "lazy"}"></div>')
+        chips.append(f'        <a class="chip-curso{on}" data-chip href="{k["url"]}"><b>{_e(k["codigo"])}</b>'
+                     f'{_e(_prazo(k))} →<span class="visually-hidden">: {_e(k["nome"])}</span></a>')
+    return itens, "\n".join(frases), "\n".join(fotos), "\n".join(chips)
 
 
 def _professores():
-    tiles = []
+    out = []
     for n in PROFESSORES:
         foto, bio = P.PROFESSOR_FOTOS.get(n), P.PROFESSOR_BIO.get(n) or {}
         if not foto:
             continue
         nome = re.sub(r"\s*\(.*?\)", "", n)
-        # nome em <p>, não <h3>: um rosto não é seção da página
-        tiles.append(f'          <div class="tile span-4" style="--tile-ratio: 1"><span class="tile__media">'
-                     f'<img src="{foto}" alt="{_e(nome)}" loading="lazy"></span>'
-                     f'<p class="t-card">{_e(nome)}</p>'
-                     f'<p class="tile__facts">{_e(bio.get("cargo"))}</p></div>')
-    return tiles
+        out.append(f'        <li class="prof"><div class="prof-foto"><img src="{foto}" alt="{_e(nome)}" loading="lazy"></div>'
+                   f'<strong>{_e(nome)}</strong><span>{_e(bio.get("cargo"))}</span></li>')
+    return "\n".join(out)
 
 
 def _citacao(texto, limite=40, desde=""):
@@ -161,24 +169,46 @@ def _citacao(texto, limite=40, desde=""):
     return antes + " ".join(out) + ("" if len(out) == len(frases) else " …")
 
 
-def _depoimento(cursos):
-    alvo = DEPOIMENTO
+def _depoimentos(cursos):
+    vistos, todos = set(), []
     for k in cursos:
         for d in k["c"].get("depoimentos") or []:
-            if d.get("nome") == alvo["nome"] and d.get("foto") and alvo["trecho"] in d.get("texto", ""):
-                return ('      <div class="span-6 split-col">'
-                        '<div class="section-head"><h2 id="dep-h">O que o curso mudou para uma ex-aluna</h2></div>'
-                        f'<figure class="quote"><blockquote>{_e(_citacao(d["texto"], desde=alvo["trecho"]))}</blockquote>'
-                        f'<div class="person"><img src="{d["foto"]}" alt="{_e(d["nome"])}" width="40" height="40" loading="lazy">'
-                        f'<span><span class="person__name">{_e(d["nome"])}</span>'
-                        f'<span class="person__role">{_e(d.get("cargo"))}</span></span></div></figure>'
-                        f'<div class="split-col__end"><p class="t-stat">{_e(alvo["stat"])}</p>'
-                        f'<p class="t-small muted">{_e(alvo["stat_txt"])}</p></div></div>'
-                        '<div class="frame frame--photo frame--fill span-6 start-7">'
-                        f'<img class="frame__img" src="{FOTO_DEPOIMENTO}" alt="Mãos preenchem uma matriz de '
-                        'avaliação de risco numa prancheta" loading="lazy" data-source="client" '
-                        'data-subject="segurança de processos"></div>')
+            if d.get("nome") and d.get("texto") and d["nome"] not in vistos:
+                vistos.add(d["nome"])
+                todos.append(d)
+    return todos
+
+
+def _destaque(deps):
+    alvo = DEPOIMENTO
+    for d in deps:
+        if d["nome"] == alvo["nome"] and d.get("foto") and alvo["trecho"] in d["texto"]:
+            return ('    <div class="container featured">'
+                    f'<figure><blockquote>{_e(_citacao(d["texto"], desde=alvo["trecho"]))}</blockquote>'
+                    f'<figcaption class="person"><img src="{d["foto"]}" alt="" width="56" height="56" loading="lazy">'
+                    f'<span><strong>{_e(d["nome"])}</strong><span>{_e(d.get("cargo"))}</span></span></figcaption></figure>'
+                    f'<dl class="big-stat"><dt>{_e(alvo["stat_txt"])}</dt>'
+                    f'<dd data-count="{alvo["stat_n"]}" data-suffix=" {alvo["stat_un"]}">{_e(alvo["stat"])}</dd></dl></div>')
     return ""
+
+
+def _marquees(deps):
+    outros = [d for d in deps if d["nome"] != DEPOIMENTO["nome"]]
+    if not outros:
+        return ""
+
+    def card(d):
+        foto = f'<img src="{d["foto"]}" alt="" loading="lazy">' if d.get("foto") else ""
+        return (f'<li class="mcard"><blockquote>“{_e(_citacao(d["texto"], 32))}”</blockquote>'
+                f'<p class="who">{foto}<span><strong>{_e(d["nome"])}</strong><span>{_e(d.get("cargo"))}</span></span></p></li>')
+
+    def row(lista, rev):
+        cards = "".join(card(d) for d in lista)
+        return (f'      <div class="row{" row--rev" if rev else ""}"><ul class="track">{cards}</ul>'
+                f'<ul class="track" aria-hidden="true">{cards}</ul></div>')
+    # ponytail: as duas fileiras levam todos os depoimentos (a 2ª em ordem inversa): com 6 cartões,
+    # metade por fileira não cobre uma tela de 1920px e a fileira mostraria um buraco no loop
+    return row(outros, False) + "\n" + row(outros[::-1], True)
 
 
 def _faq(cursos):
@@ -207,17 +237,16 @@ def _faq(cursos):
         ("Que documento o curso dá no fim?", "A Extecamp, a escola de extensão da Unicamp, emite o certificado. "
          "Os cursos de difusão dão uma declaração de frequência."),
     ]
-    return "\n".join(f'        <div class="faq__item"><h3>{_e(q)}</h3><p>{_e(a)}</p></div>' for q, a in itens)
+    return "\n".join(f'        <details><summary>{_e(q)}</summary><p>{_e(a)}</p></details>' for q, a in itens)
 
 
 def _rodape(esp, ext):
     def col(titulo, links):
         lis = "".join(f'<li><a href="{u}">{_e(t)}</a></li>' for t, u in links)
-        return f'        <div class="span-2 footer__col"><h3>{titulo}</h3><ul>{lis}</ul></div>'
-    curto = lambda k: k["codigo"]  # nomes completos quebram a coluna em 4 linhas
+        return f'    <div class="footer-col"><h3>{titulo}</h3><ul>{lis}</ul></div>'
     return "\n".join([
-        col("Formação de especialistas", [(curto(k), k["url"]) for k in esp[:4]]),
-        col("Extensão", [(curto(k), k["url"]) for k in ext[:4]]),
+        col("Formação de especialistas", [(k["codigo"], k["url"]) for k in esp[:4]]),
+        col("Extensão", [(k["codigo"], k["url"]) for k in ext if k["aberto"]][:5]),
         col("A Extensão", [("Como funciona", "#como-funciona"), ("Professores", "#professores"),
                            ("Ex-alunos", "#depoimentos"), ("Dúvidas", "#duvidas")]),
         col("Contato", [("Secretaria", "/contatos/"), ("Instagram", f"https://www.instagram.com/{INSTAGRAM.lstrip('@')}/")]),
@@ -231,30 +260,35 @@ def render(g, ont, hoje=None, head_extra="", body_extra=""):
     ext = [k for k in cursos if k["c"].get("tipo") != ESPEC]
     abertos = [k for k in cursos if k["aberto"]]
     h_min, h_max = _faixa(k["horas"] for k in abertos)
-    e_min, e_max = _faixa(k["horas"] for k in esp)
+    e_min, e_max = _faixa(k["horas"] for k in esp if k["aberto"])
     x_min, x_max = _faixa(k["horas"] for k in ext if k["aberto"])
-    prox = _float(abertos)
+    itens, frases, fotos, chips = _hero(abertos)
+    assert itens, "home: nenhum curso aberto com área em AREAS (o título do hero ficaria sem frase)"
     datados = sorted(k["c"]["inscricoes_fim"] for k in abertos
                      if not k["c"].get("continuo") and k["c"].get("inscricoes_fim"))
+    lede = []
+    if e_min:
+        lede.append(f"formação de especialistas, de {e_min} a {e_max} horas")
+    if x_min:
+        lede.append(f"cursos de extensão e difusão, de {x_min} a {x_max} horas")
+    deps = _depoimentos(cursos)
     vals = {
         "HEAD_EXTRA": head_extra, "BODY_EXTRA": body_extra, "LOGO": LOGO,
-        "N_ABERTOS": len(abertos), "H_MIN": h_min, "H_MAX": h_max, "FLOAT": prox,
-        "ESP_SUB": f"Os programas mais longos, de {e_min} a {e_max} horas." if e_min else "",
-        # ponytail: grade de 3; um 4º curso de formação de especialistas pede --h 2 na seção
-        "ESPECIALISTAS": "\n".join(_tile_especialista(k) for k in esp[:3]),
-        "EXT_FECHADOS": _fechados(ext), "FAQ_FOTO": FOTO_FAQ,
-        "EXT_SUB": f"Cursos mais curtos, de {x_min} a {x_max} horas, sobre uma técnica ou ferramenta." if x_min else "",
-        # ponytail: até 7 linhas abertas cabem numa tela; a 8ª pede --h 2 na seção
-        "EXTENSAO": "\n".join(_linha_extensao(k) for k in [k for k in ext if k["aberto"] or k["recuperavel"]][:7]),
-        "EXT_FOTO": FOTO_EXTENSAO,
-        "PASSO1": FOTO_PASSOS[0], "PASSO3": FOTO_PASSOS[1],
-        "PROFS": "\n".join(_professores()),
-        "DEPOIMENTO": _depoimento(cursos),
+        "PID": PID.read_text().strip(),
+        "N_ABERTOS": len(abertos), "N_ESP": len([k for k in esp if k["aberto"]]),
+        "H_MIN": h_min, "H_MAX": h_max,
+        "FRASES": frases, "HERO_FOTOS": fotos, "HERO_CHIPS": chips,
+        "AREAS_TXT": ", ".join(AREAS[k["codigo"]] for k in itens),
+        "CURSOS_LEDE": (" e ".join(lede).capitalize() + ". Arraste para ver todos.") if lede else "",
+        "CARDS": "\n".join(_card(k) for k in cursos),
+        "PROFS": _professores(),
+        "DESTAQUE": _destaque(deps), "MARQUEES": _marquees(deps),
         "FAQ": _faq(cursos),
         "CLOSE_LINE": (f"Inscrições abertas em {len(abertos)} cursos; o próximo prazo termina em "
                        f"{P._ddmm(datados[0])}." if datados else f"Inscrições abertas em {len(abertos)} cursos."),
-        "CLOSE_FOTO": FOTO_FECHO,
         "FOOTER_COLS": _rodape(esp, ext), "ANO": hoje.year, "CREDITOS": CREDITOS,
+        # o CSS/JS mudam sem mudar de nome: o hash do conteúdo fura o cache do visitante
+        "V": hashlib.sha1(b"".join((RAIZ / "kit" / f).read_bytes() for f in ("home.css", "home.js"))).hexdigest()[:8],
     }
     out = TEMPLATE.read_text()
     for k, v in vals.items():
