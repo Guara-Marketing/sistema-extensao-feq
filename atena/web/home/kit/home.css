@@ -1,6 +1,6 @@
-/* Home da Extensão FEQ (cursos-extensao.feq.unicamp.br). Linguagem emprestada do portal do
-   PET EQ: hero escuro com P&ID animado + lente, carrossel em leque, manifesto que acende,
-   depoimentos em fileiras. Cores da marca FEQ (azul do logo = --b-700). */
+/* Home da Extensão FEQ (cursos-extensao.feq.unicamp.br): hero escuro com P&ID animado
+   (processo próprio, pid.svg), carrossel em leque, manifesto que acende, depoimentos em
+   fileiras. Cores da marca FEQ (azul do logo = --b-700); títulos em Space Grotesk, texto em Inter. */
 :root {
   --n-950: #030f1a;
   --n-900: #06192a;
@@ -17,6 +17,8 @@
   --g-700: #3f5469;
   --white: #fff;
 
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --text-sm: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
   --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
@@ -42,12 +44,13 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: var(--text-base); line-height: 1.55; color: var(--n-700); background: var(--g-50); }
+body { margin: 0; font-family: var(--font-body); font-size: var(--text-base); line-height: 1.55; color: var(--n-700); background: var(--g-50); }
 img, svg { max-width: 100%; display: block; }
 h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 a { color: inherit; }
 button { font: inherit; }
+h1, h2, h3, .manifesto, .stats dd, .big-stat dd, .preco, .menu-nav a, .counter, .featured blockquote { font-family: var(--font-display); }
 :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 4px; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip-link { position: fixed; left: 1rem; top: -4rem; z-index: 100; padding: .75rem 1rem; background: var(--white); color: var(--n-700); border-radius: 8px; }
@@ -116,26 +119,16 @@ main:focus { outline: none; }
 
 /* ---------- hero ---------- */
 .hero { position: relative; isolation: isolate; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; padding-top: var(--nav-h); overflow: clip;
-  --pid-bg: var(--n-900); --pid-grid: #0f3554; --pid-ink: var(--sky); }
+  --pid-bg: var(--n-900); --pid-grid: #0f3554; --pid-ink: var(--sky); --pid-hot: #ffb347; }
 .layer { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.xray { background: var(--n-900); clip-path: circle(170px at 72% 48%); }
-.photo { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s var(--ease-out); }
-.photo.is-on { opacity: 1; }
-.photo img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.92) contrast(1.04); }
-.lens { display: none; position: absolute; top: 0; left: 0; z-index: -1; border: 1.5px solid var(--sky); border-radius: 50%; pointer-events: none; will-change: transform;
-  box-shadow: 0 0 0 7px rgb(169 216 255 / .1), inset 0 0 60px rgb(6 25 42 / .5); }
-.js .lens { display: block; }
-.hero.is-locked .lens { border-style: dashed; }
 
 /* P&ID */
-.pid { width: 100%; height: 100%; font-family: Montserrat, system-ui, sans-serif; }
+.pid { width: 100%; height: 100%; font-family: var(--font-display); }
 .pipes path { stroke: #1f5f93; stroke-width: 2.2; }
 .flow path { stroke: var(--teal); stroke-width: 1.6; stroke-dasharray: 3 15; opacity: .85; }
 .equip { fill: var(--n-900); stroke: var(--b-500); stroke-width: 1.8; }
-.trays { fill: none; stroke-opacity: .55; }
 .liquid { fill: var(--b-700); stroke: none; opacity: .8; }
 .wave { fill: none; stroke: var(--sky); stroke-width: 1.4; opacity: .8; }
-.impeller { stroke: var(--sky); stroke-width: 3; }
 .pump path { fill: none; stroke: var(--sky); }
 .valve-body { fill: var(--n-800); stroke: var(--b-500); stroke-width: 1.6; }
 .actuator path { fill: var(--n-900); stroke: var(--sky); stroke-width: 1.4; }
@@ -145,12 +138,13 @@ main:focus { outline: none; }
 .instruments .n { font-weight: 500; font-size: 10px; }
 .signals path { stroke: var(--sky); stroke-width: 1.1; stroke-dasharray: 2 5; opacity: .6; }
 .products text { fill: var(--teal); font-size: 24px; font-weight: 800; }
-.impeller, .pump { transform-box: fill-box; transform-origin: center; }
+.pump, .rotor, .front { transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: no-preference) {
   .flow path { animation: pid-flow 1.6s linear infinite; }
   .level { animation: pid-level var(--dur) ease-in-out var(--delay, 0s) infinite alternate; }
   .wave { animation: pid-wave 2.4s linear infinite; }
-  .impeller { animation: pid-stir .5s linear infinite alternate; }
+  .front { animation: pid-front 5s ease-in-out infinite alternate; }
+  .rotor { animation: pid-spin .9s linear infinite; }
   .pump { animation: pid-spin 1.4s linear infinite; }
   .actuator { animation: pid-modulate 4s ease-in-out var(--delay) infinite alternate; }
   .is-paused .pid * { animation-play-state: paused; }
@@ -158,7 +152,7 @@ main:focus { outline: none; }
 @keyframes pid-flow { to { stroke-dashoffset: -36; } }
 @keyframes pid-level { to { transform: translateY(var(--amp)); } }
 @keyframes pid-wave { to { transform: translateX(30px); } }
-@keyframes pid-stir { to { transform: scaleX(-1); } }
+@keyframes pid-front { to { transform: translateY(220px); } }
 @keyframes pid-spin { to { transform: rotate(360deg); } }
 @keyframes pid-modulate { to { transform: translateY(3px); } }
 
@@ -191,22 +185,17 @@ main:focus { outline: none; }
 .chip-curso:hover { border-color: var(--sky); }
 .chip-curso b { color: var(--sky); }
 .chip-curso:not(.is-on) { opacity: 0; visibility: hidden; transform: translateY(6px); }
-.lens-ui { display: flex; align-items: center; gap: .75rem; }
-.hint { font-size: var(--text-sm); color: var(--color-muted); }
-.hint--touch { display: none; }
-@media (hover: none) { .hint--pointer { display: none; } .hint--touch { display: block; } }
-.lens-ui .round-btn { display: none; }
-.js .lens-ui .round-btn { display: inline-grid; }
+.hero-ui { display: flex; align-items: center; gap: .75rem; }
+.hero-ui .round-btn { display: none; }
+.js .hero-ui .round-btn { display: inline-grid; }
 @media (max-width: 1023px) {
   .hero-foot { grid-template-columns: 1fr auto; }
   .chips-curso { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
 }
+@media (max-width: 1100px) and (min-width: 721px) { .pid-layer { opacity: .7; } }
 @media (max-width: 720px) {
   .pid-layer { opacity: .45; }
   .products { display: none; }   /* "Engenheiros"/"Indústria" cairiam em cima do título */
-  .xray { clip-path: circle(120px at 50% 30%); }
-  .hint { max-width: 12ch; text-align: right; line-height: 1.3; }
-  .hint--pointer { display: none; }
   .chip-curso { white-space: normal; }
   .phrase { white-space: normal; }
 }
@@ -216,7 +205,7 @@ main:focus { outline: none; }
   .js .w { animation: word-in 1s var(--ease-out) both; animation-delay: calc(.15s + var(--i) * .08s); }
   .js .underline path { stroke-dasharray: 1; animation: draw .9s var(--ease-out) 1.05s both; }
   .js .pill, .js .hero-sub, .js .hero-ctas, .js .hero-foot { animation: fade-up 1s var(--ease-out) both; animation-delay: .7s; }
-  .js .pid-layer, .js .xray, .js .lens { animation: fade 1.6s var(--ease-out) both; }
+  .js .pid-layer { animation: fade 1.6s var(--ease-out) both; }
   .phrase.is-on { animation: phrase-in .9s var(--ease-out) both; }
   .phrase.is-out { animation: phrase-out .6s var(--ease-out) both; }
   .js .rotator .phrase.is-on:first-child { animation: none; }

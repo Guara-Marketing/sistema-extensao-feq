@@ -223,16 +223,19 @@ arquivos e dados). Mexer no `post_content` não adianta — quem renderiza é o 
 ### 3e. Home nova do espelho estático (10/12/2026)
 
 Com o WordPress da FEQ fora do ar, `cursos-extensao.feq.unicamp.br` é servido pelo VPS
-(`atena/growth/site_estatico.py`). A home desse espelho é uma página completa na
-linguagem do portal do PET EQ (redesenho de 10/12/2026, a pedido do Vitor: "efeito
-uau"): `atena/web/home/home.html` + `kit/home.css` + `kit/home.js` (JS puro, sem
+(`atena/growth/site_estatico.py`). A home desse espelho é uma página completa
+inspirada no portal do PET EQ (redesenho de 10/12/2026, a pedido do Vitor: "efeito
+uau"; no mesmo dia, para não ficar igual ao PET, saíram a lente e a fonte Montserrat e o
+P&ID virou um processo próprio; títulos em Space Grotesk, texto em Inter):
+`atena/web/home/home.html` + `kit/home.css` + `kit/home.js` (JS puro, sem
 dependência) + `pid.svg`, preenchidos por `atena/growth/home.py` a cada tick horário.
 Tudo o que muda vem da ontologia:
 
-- **hero escuro**: P&ID animado (entradas Especialistas/Extensão/Difusão → Engenheiros/
-  Indústria) e uma lente que revela a foto do curso; a última linha do título alterna
-  entre as áreas dos cursos abertos (`AREAS` em `home.py`; curso aberto sem área fica
-  fora só do hero), com a foto e o atalho (código + prazo) trocando junto. Contadores:
+- **hero escuro**: P&ID animado próprio (Profissionais → preaquecedor → reator de leito
+  fixo → flash → compressor; sai "Especialistas", volta "Atualização contínua", o líquido
+  vai à "Indústria"); a última linha do título alterna entre as áreas dos cursos abertos
+  (`AREAS` em `home.py`; curso aberto sem área fica fora só do hero), com o atalho
+  (código + prazo) trocando junto; um botão pausa a frase e o diagrama. Contadores:
   cursos abertos, formações de especialistas abertas, horas do maior curso;
 - **carrossel de cursos** (todos, abertos primeiro) com filtros por tipo e lista de
   espera. Os três estados do §3d valem aqui: preço só com turma aberta, `recuperavel` =
@@ -242,7 +245,7 @@ Tudo o que muda vem da ontologia:
   ("2 meses"; sem a frase na ontologia, o bloco some) e os demais depoimentos em fileiras;
 - FAQ: requisito (lista quem aceita ensino médio) e taxa (por tipo) calculados.
 
-Sem JS a página funciona inteira (lente parada, carrossel vira lista com scroll-snap);
+Sem JS a página funciona inteira (o carrossel vira lista com scroll-snap);
 com movimento reduzido nada se move e nada fica escondido. CSS/JS levam `?v=<hash do
 conteúdo>` para furar o cache do visitante. As fotos do WordPress são reduzidas para
 900 px em `assets/img/otm/` (`home.otimizar_imagens`, Pillow).

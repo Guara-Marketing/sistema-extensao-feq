@@ -31,7 +31,7 @@ PROFESSORES = ["Flavio Vasconcelos da Silva", "Leonardo Vasconcelos Fregolente",
 DEPOIMENTO = {"nome": "Juliana Panizza", "trecho": "Dois meses depois", "stat": "2 meses",
               "stat_n": 2, "stat_un": "meses", "stat_txt": "do fim do curso ao emprego de analista de projetos"}
 # A última linha do título ("para quem trabalha com …") alterna entre as áreas dos cursos
-# abertos; sob a lente, a foto do curso. Curso aberto sem área aqui fica fora do hero (e só dele).
+# abertos, com o atalho do curso. Curso aberto sem área aqui fica fora do hero (e só dele).
 AREAS = {
     "FEQ-0480": "inteligência artificial", "FEQ-0360": "segurança de processos",
     "FEQ-1000": "processos químicos", "FEQ-0670": "simulação molecular",
@@ -127,18 +127,15 @@ def _card(k):
 
 
 def _hero(abertos):
-    """Frase do título, foto sob a lente e atalho do curso: um trio por curso aberto com área."""
+    """Frase do título e atalho do curso: um par por curso aberto com área."""
     itens = [k for k in abertos if k["codigo"] in AREAS]
-    frases, fotos, chips = [], [], []
+    frases, chips = [], []
     for i, k in enumerate(itens):
         on = " is-on" if i == 0 else ""
-        img = P.CURSO_IMAGEM.get(k["codigo"], FOTO_FECHO)
         frases.append(f'            <span class="phrase{on}" data-phrase>{_e(AREAS[k["codigo"]])}.</span>')
-        fotos.append(f'      <div class="photo{on}" data-photo><img src="{img}" alt="" data-hero '
-                     f'loading="{"eager" if i == 0 else "lazy"}"></div>')
         chips.append(f'        <a class="chip-curso{on}" data-chip href="{k["url"]}"><b>{_e(k["codigo"])}</b>'
                      f'{_e(_prazo(k))} →<span class="visually-hidden">: {_e(k["nome"])}</span></a>')
-    return itens, "\n".join(frases), "\n".join(fotos), "\n".join(chips)
+    return itens, "\n".join(frases), "\n".join(chips)
 
 
 def _professores():
@@ -262,7 +259,7 @@ def render(g, ont, hoje=None, head_extra="", body_extra=""):
     h_min, h_max = _faixa(k["horas"] for k in abertos)
     e_min, e_max = _faixa(k["horas"] for k in esp if k["aberto"])
     x_min, x_max = _faixa(k["horas"] for k in ext if k["aberto"])
-    itens, frases, fotos, chips = _hero(abertos)
+    itens, frases, chips = _hero(abertos)
     assert itens, "home: nenhum curso aberto com área em AREAS (o título do hero ficaria sem frase)"
     datados = sorted(k["c"]["inscricoes_fim"] for k in abertos
                      if not k["c"].get("continuo") and k["c"].get("inscricoes_fim"))
@@ -277,7 +274,7 @@ def render(g, ont, hoje=None, head_extra="", body_extra=""):
         "PID": PID.read_text().strip(),
         "N_ABERTOS": len(abertos), "N_ESP": len([k for k in esp if k["aberto"]]),
         "H_MIN": h_min, "H_MAX": h_max,
-        "FRASES": frases, "HERO_FOTOS": fotos, "HERO_CHIPS": chips,
+        "FRASES": frases, "HERO_CHIPS": chips,
         "AREAS_TXT": ", ".join(AREAS[k["codigo"]] for k in itens),
         "CURSOS_LEDE": (" e ".join(lede).capitalize() + ". Arraste para ver todos.") if lede else "",
         "CARDS": "\n".join(_card(k) for k in cursos),

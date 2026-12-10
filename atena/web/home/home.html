@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="/assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/home.css?v={{V}}">
 {{HEAD_EXTRA}}
 </head>
@@ -22,8 +22,8 @@
 {{BODY_EXTRA}}
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
-<!-- Desenho inspirado no portal do PET EQ: hero escuro com o P&ID animado e a lente que
-     revela, por baixo, a foto do curso da frase que está no título; carrossel de cursos;
+<!-- Desenho inspirado no portal do PET EQ: hero escuro com um P&ID animado (processo
+     próprio: reator de leito fixo, flash e reciclo) e a frase do título que alterna; carrossel de cursos;
      manifesto que acende com a rolagem; depoimentos em fileiras. Dados: atena/growth/home.py. -->
 <header class="site-header on-dark" data-header>
   <div class="progress" aria-hidden="true"></div>
@@ -60,10 +60,6 @@
 
   <section id="inicio" class="hero" data-theme="dark" data-hero aria-labelledby="hero-title">
     <div class="layer pid-layer" aria-hidden="true">{{PID}}</div>
-    <div class="layer xray" data-xray aria-hidden="true">
-{{HERO_FOTOS}}
-    </div>
-    <div class="lens" data-lens aria-hidden="true"></div>
 
     <div class="container hero-inner">
       <p class="pill"><span class="dot" aria-hidden="true"></span>{{N_ABERTOS}} cursos com inscrições abertas</p>
@@ -93,9 +89,7 @@
       <div class="chips-curso" data-chips>
 {{HERO_CHIPS}}
       </div>
-      <div class="lens-ui">
-        <p class="hint hint--pointer">Passe o cursor: do processo ao curso.</p>
-        <p class="hint hint--touch">Toque para fixar a lente.</p>
+      <div class="hero-ui">
         <button class="round-btn" type="button" aria-pressed="false" data-pause><span class="i-pause" aria-hidden="true"></span><span class="visually-hidden">Pausar animação</span></button>
       </div>
     </div>

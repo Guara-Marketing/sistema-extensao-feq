@@ -1,5 +1,5 @@
-// Home da Extensão FEQ: movimento portado do portal do PET EQ (src/motion/*.ts), em JS puro.
-// Sem JS a página funciona inteira (lente estática, carrossel vira lista com scroll-snap).
+// Home da Extensão FEQ, em JS puro.
+// Sem JS a página funciona inteira (o carrossel vira lista com scroll-snap).
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const $ = (s, r = document) => r.querySelector(s);
@@ -26,67 +26,19 @@
   $('[data-menu-close]')?.addEventListener('click', fechar);
   $$('a', menu).forEach((a) => a.addEventListener('click', fechar));
 
-  // ---------- hero: lente que revela a foto do curso; frase que alterna ----------
+  // ---------- hero: a frase do título alterna; o botão pausa ela e o P&ID ----------
   if (hero) {
-    const xray = $('[data-xray]', hero);
-    const ring = $('[data-lens]', hero);
     const pauseBtn = $('[data-pause]', hero);
     const phrases = $$('[data-phrase]', hero);
-    const photos = $$('[data-photo]', hero);
     const chips = $$('[data-chip]', hero);
-    let paused = false, inView = true, w = 0, h = 0, r = 170, mode = 'wander', clock = 0, raf = 0, last = 0;
-    const pos = { x: 0, y: 0 }, target = { x: 0, y: 0 };
+    let paused = false, inView = true;
     const running = () => !paused && inView && !document.hidden && !reduce.matches;
-    const wanderAt = (t) => ({
-      x: w * (w < 720 ? 0.5 : 0.72) + w * 0.14 * Math.sin(t * 0.00021),
-      y: h * (w < 720 ? 0.3 : 0.48) + h * 0.18 * Math.sin(t * 0.00029 + 1.3),
-    });
-    const apply = () => {
-      xray.style.clipPath = `circle(${r}px at ${pos.x}px ${pos.y}px)`;
-      ring.style.transform = `translate3d(${pos.x - r}px, ${pos.y - r}px, 0)`;
-    };
-    const frame = (t) => {
-      raf = 0;
-      const dt = Math.min(t - last, 50);
-      last = t;
-      if (running()) { clock += dt; if (mode === 'wander') Object.assign(target, wanderAt(clock)); }
-      const k = reduce.matches ? 1 : 1 - Math.pow(1 - 0.12, dt / 16.7);
-      pos.x += (target.x - pos.x) * k;
-      pos.y += (target.y - pos.y) * k;
-      apply();
-      if (running() || Math.abs(target.x - pos.x) + Math.abs(target.y - pos.y) > 0.5) kick();
-    };
-    function kick() { if (raf) return; if (!last) last = performance.now(); raf = requestAnimationFrame(frame); }
-    const layout = () => {
-      w = hero.clientWidth; h = hero.clientHeight;
-      r = Math.max(110, Math.min(200, Math.min(w, h) * 0.21));
-      ring.style.width = ring.style.height = `${r * 2}px`;
-      if (mode === 'wander') { Object.assign(target, wanderAt(clock)); Object.assign(pos, target); }
-      apply(); kick();
-    };
-    const local = (e) => { const b = hero.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
-    let idle = 0, lastPointer = 'mouse';
-    hero.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch' || mode === 'locked') return;
-      mode = 'follow'; Object.assign(target, local(e)); clearTimeout(idle); kick();
-    });
-    hero.addEventListener('pointerleave', (e) => {
-      if (e.pointerType === 'touch' || mode === 'locked') return;
-      idle = setTimeout(() => { mode = 'wander'; kick(); }, 900);
-    });
-    hero.addEventListener('pointerdown', (e) => (lastPointer = e.pointerType));
-    hero.addEventListener('click', (e) => {
-      if (lastPointer !== 'touch' || e.target.closest('a, button')) return;
-      if (mode === 'locked') mode = 'wander'; else { mode = 'locked'; Object.assign(target, local(e)); }
-      hero.classList.toggle('is-locked', mode === 'locked'); kick();
-    });
     pauseBtn?.addEventListener('click', () => {
       paused = !paused;
       pauseBtn.setAttribute('aria-pressed', String(paused));
       hero.classList.toggle('is-paused', paused);
-      kick();
     });
-    // a frase, a foto sob a lente e o atalho do curso trocam juntos
+    // a frase do título e o atalho do curso trocam juntos
     let idx = 0;
     if (phrases.length > 1) setInterval(() => {
       if (!running()) return;
@@ -95,13 +47,10 @@
       out.classList.replace('is-on', 'is-out');
       phrases[idx].classList.remove('is-out');
       phrases[idx].classList.add('is-on');
-      photos.forEach((p, i) => p.classList.toggle('is-on', i === idx));
       chips.forEach((c, i) => { c.classList.toggle('is-on', i === idx); c.tabIndex = i === idx ? 0 : -1; });
     }, 3600);
     chips.forEach((c, i) => (c.tabIndex = i === 0 ? 0 : -1));
-    new IntersectionObserver(([en]) => { inView = !!en?.isIntersecting; kick(); }).observe(hero);
-    document.addEventListener('visibilitychange', kick);
-    new ResizeObserver(layout).observe(hero);
+    new IntersectionObserver(([en]) => { inView = !!en?.isIntersecting; }).observe(hero);
   }
 
   // ---------- contadores: sobem até o número que o HTML já traz ----------
