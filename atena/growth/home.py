@@ -19,9 +19,10 @@ TEMPLATE = RAIZ / "home.html"
 ESPEC = "Formação de Especialistas"
 _UP = P._UPLOADS
 
-# Três rostos: um professor da FEQ e engenheiros da Petrobras e da 3M (todos com
-# foto e cargo já publicados nas páginas dos cursos — PROFESSOR_FOTOS/PROFESSOR_BIO).
-PROFESSORES = ["Flavio Vasconcelos da Silva", "Edneu Jatkoski (Petrobras)", "Eduardo Perez"]
+# Três professores da FEQ com retrato de estúdio (foto e cargo já publicados nas páginas
+# dos cursos — PROFESSOR_FOTOS/PROFESSOR_BIO). Edneu e Eduardo saíram em 10/12/2026: fotos fracas.
+PROFESSORES = ["Flavio Vasconcelos da Silva", "Leonardo Vasconcelos Fregolente",
+               "Savio Souza Venancio Vianna"]
 # O depoimento em destaque e o número que ele mesmo traz (quote-stat). Some se o texto
 # sair da ontologia: o número nunca aparece sem a frase que o sustenta.
 DEPOIMENTO = {"nome": "Juliana Panizza", "trecho": "Dois meses depois",
