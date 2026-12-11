@@ -17,7 +17,11 @@ Unicamp (e do Instituto de Economia, curso ECO-1100). Os leads chegam por Meta/G
 landing pages; a Atena conversa pelo WhatsApp Business Cloud, qualifica o lead, faz a inscrição na
 Extecamp e acompanha até a matrícula. A **Central de Operação** é a interface web que a equipe usa.
 
-- Produção: **https://feq.guaramedia.com.br** (fallback: https://144.33.22.236.sslip.io)
+- Produção (Central): **https://feq.guaramedia.com.br** (fallback: https://144.33.22.236.sslip.io)
+- Site público dos cursos: **https://cursos-extensao.feq.unicamp.br**. Desde 10/12/2026 é um
+  **espelho estático** servido pela mesma VM (o WordPress da FEQ caiu com "erro crítico" em
+  09/12/2026 e o SIFEQ apontou o DNS para o nosso IP). Home, LPs de cada turma, obrigado e
+  contatos são gerados pela Atena a partir da ontologia (ver § 5b).
 - Stack: Python 3 + Flask (servido por waitress) + SQLite + ontologia JSON-LD/SHACL. Sem framework pesado.
 - Contexto completo: **`CLAUDE.md`** na raiz do repo (lido automaticamente pelo Claude Code) e
   as **specs em `specs/`, que são a fonte da verdade**.
@@ -35,6 +39,8 @@ Extecamp e acompanha até a matrícula. A **Central de Operação** é a interfa
 | Segredos de produção | `/home/ubuntu/atena-feq/.env` (**só existe no servidor**) |
 | Banco de produção | `/home/ubuntu/atena-feq/atena/data/atena.db` (SQLite em modo WAL) |
 | Ontologia viva | `atena/ontologia/catalogo.jsonld` + `versoes/` **no servidor** (o Injetor grava nela) |
+| Site público (espelho) | gerado em `atena/data/site_estatico/` no servidor; Caddy em `/etc/caddy/cursos-extensao.caddy` |
+| Home do site | template `atena/web/home/` (`home.html`, `pid.svg`, `kit/home.css`, `kit/home.js`) + renderizador `atena/growth/home.py` |
 | Logs | `sudo journalctl -u atena -n 200 --no-pager` |
 | Outros sistemas na VM | regras em `atena/ops/GUIA_novo_sistema_no_vps.md` |
 
@@ -84,7 +90,7 @@ ATENA_DEV=1 python3 atena/api/app.py     # http://localhost:8095 · login operad
 **Nunca rode localmente sem ele** e **nunca copie o `.env` de produção para a máquina local**:
 em 09/07/2026 uma instância local com tokens reais reenviou template a ~28 leads.
 
-## 5. Fluxo de trabalho (o mesmo usado até aqui)
+## 5. Fluxo de trabalho — Método da Lobeira (Local → GitHub → VM → Semente)
 
 1. Entender o pedido → ler a spec em `specs/` e o código envolvido → **se o comportamento muda,
    atualizar a spec antes de codar**.
@@ -93,6 +99,8 @@ em 09/07/2026 uma instância local com tokens reais reenviou template a ~28 lead
    framework) e rodar a suíte da área.
 4. Atualizar `CLAUDE.md` § 9/10 se a mudança é relevante para quem vem depois.
 5. **Ao terminar cada entrega**: commit em `main` → `git push origin main` → deploy → conferir em produção.
+6. Se mudou algo que quem chega precisa saber (acesso, caminho, regra, pegadinha), **atualizar
+   esta semente** no mesmo commit ou logo depois.
 
 ```bash
 zsh atena/ops/deploy_vps.sh 144.33.22.236 ubuntu
@@ -105,6 +113,34 @@ O deploy faz rsync do código, **reinicia o serviço** (a Central cai por alguns
 é instalada pelo deploy: instale antes no `.venv` do servidor
 (`ssh ... '~/atena-feq/.venv/bin/pip install <pacote>'`). Não há `requirements.txt`; as versões
 de produção estão fixadas (pyshacl 0.31.0, weasyprint 69.0).
+
+## 5b. Mexer no site público (home e espelho)
+
+- A home é uma página estática com marca da FEQ: hero escuro com P&ID animado próprio (reator
+  de leito fixo, flash, compressor e reciclo), carrossel de cursos com filtros, manifesto,
+  3 passos, professores, depoimentos e FAQ. Cursos, preços, prazos e áreas vêm da ontologia
+  (`home.py`, `AREAS` liga código de curso → área que aparece no título).
+- **Linguagem visual igual à das LPs**: tudo de **canto reto** (botão, card, filtro, foto — só os
+  pontinhos de status são redondos), títulos em **Space Grotesk**, texto em **Inter**, grifos como
+  **traço de giz** verde-água (filtro SVG `#giz` no `home.html`). Não volte para a Montserrat nem
+  para a lente: foram tirados para não ficar igual ao portal do PET EQ.
+- Ver localmente, depois de editar:
+
+```bash
+python3 -m atena.growth.home            # autoteste do template ("home ok")
+python3 -m atena.growth.site_estatico   # regenera atena/data/site_estatico/
+python3 -m http.server 8097 --bind 127.0.0.1 --directory atena/data/site_estatico
+```
+
+- Publicar = o deploy normal + regenerar no servidor (o tick horário também regenera sozinho):
+
+```bash
+zsh atena/ops/deploy_vps.sh 144.33.22.236 ubuntu
+ssh -i ~/.ssh/oracle-b.key ubuntu@144.33.22.236 'cd /home/ubuntu/atena-feq && .venv/bin/python3 -m atena.growth.home && .venv/bin/python3 -m atena.growth.site_estatico'
+```
+
+- Mudança visual na home **vai a público**: mostre capturas (desktop e celular) e peça OK antes
+  de publicar. Spec: `specs/17-fluxo-consolidado-lp.md` § 3e.
 
 ## 6. Regras que não se negociam
 
@@ -120,6 +156,7 @@ de produção estão fixadas (pyshacl 0.31.0, weasyprint 69.0).
 - Dedupe de lead **sempre por telefone** (só dígitos). Fuso **America/Sao_Paulo**; script fora do
   pacote precisa `import atena` para herdar o fuso.
 - Fase do funil: nunca compare por lista de strings; use `estado.alcancou(fase, "Inscrito")`.
+- Em texto público da FEQ, nunca "especialização": o termo é **"formação de especialistas"**.
 - Confirmar com a pessoa antes de: reiniciar a VM, mexer no `.env` de produção, apagar dados,
   disparar campanha, publicar LP manualmente ou qualquer ação visível para leads.
 
@@ -132,7 +169,15 @@ de produção estão fixadas (pyshacl 0.31.0, weasyprint 69.0).
 - Para checar se um segredo está configurado, faça `grep` no **arquivo** `.env` (sem imprimir o
   valor), não em `/proc/<pid>/environ`.
 - O tick horário republica sozinho a LP cuja renderização mudar: mudança em template de LP vai ao
-  ar no WordPress em até 1h depois do deploy.
+  ar no WordPress em até 1h depois do deploy. **Enquanto o WP estiver fora do ar** (desde
+  09/12/2026) esse deploy bate no nosso Caddy e falha sem efeito; o que vale é o espelho estático,
+  que o mesmo tick regenera.
+- O Caddy desta VM **não tem `reload`**: mudança em bloco de `/etc/caddy/*.caddy` exige
+  `sudo systemctl restart caddy` (derruba Central e site por ~1 s).
+- CSS e JS da home levam `?v=<hash>` (sha1 do `home.css` + `home.js`): o navegador pega a versão
+  nova sozinho, não precisa limpar cache.
+- As fotos dos ex-alunos vieram do WP já recortadas em círculo (cantos brancos no arquivo); o CSS
+  mostra só o quadrado do meio. Foto nova deve vir quadrada.
 - `auto_aprovar` volta a OFF a cada restart do serviço (decisão de governança); religar na Central.
 - A VM tem 1 GB de RAM; `atena/ops/recursos.py` avisa na Central quando disco/RAM/CPU apertam.
 - O IP `3.218.159.36` era o servidor antigo (apagado): o deploy recusa esse IP.
@@ -148,7 +193,8 @@ de produção estão fixadas (pyshacl 0.31.0, weasyprint 69.0).
 | `revisor/` | Revisor (fail-closed) de toda mensagem ao lead |
 | `transporte/` | WhatsApp Business Cloud |
 | `ontologia/` | catálogo de cursos JSON-LD + SHACL + serviço de consulta + Injetor |
-| `growth/` | Growth Engine, LPs no WordPress, CAPI, funil, PDF do guia |
+| `growth/` | Growth Engine, LPs no WordPress, CAPI, funil, PDF do guia; `home.py` + `site_estatico.py` geram o site público |
+| `web/home/` | template da home do site público (HTML, P&ID em SVG, CSS e JS) |
 | `coleta/` | coleta e robô de inscrição na Extecamp |
 | `ops/` | deploy, backup, scripts de manutenção, monitor de recursos |
 | `tests/` | testes por área (`python3 atena/tests/test_<area>.py`) |
