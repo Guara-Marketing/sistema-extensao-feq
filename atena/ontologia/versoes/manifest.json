@@ -159,5 +159,12 @@
     "autor": "vitor",
     "motivo": "insere FCA-1300 (Gestão Tributária, FCA) — LP externa",
     "pre_imagem": "catalogo_pre_v0023_1796672002.jsonld"
+  },
+  {
+    "versao": "v0024",
+    "ts": "2026-12-15T09:26:28",
+    "autor": "vitor",
+    "motivo": "mensalidades só no boleto (taxa segue boleto ou cartão)",
+    "pre_imagem": "catalogo_pre_v0024_1797337588.jsonld"
   }
 ]

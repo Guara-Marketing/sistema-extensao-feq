@@ -211,6 +211,10 @@ class Ontologia:
                 "taxa": str(self.g.value(plano, FEQ.taxaInscricao) or "") if plano else "",
                 # meio de pagamento da TAXA: o cérebro só cita meio que esteja aqui (spec 08)
                 "taxa_meios": str(self.g.value(plano, FEQ.meiosPagamentoTaxa) or "") if plano else "",
+                # Meio das MENSALIDADES (≠ taxa). Secretaria, 14/12/2026: taxa aceita boleto
+                # ou cartão; mensalidade é só boleto. Sem os dois campos separados o agente
+                # estendia o "cartão" da taxa às mensalidades.
+                "mensalidades_meios": str(self.g.value(plano, FEQ.meiosPagamentoMensalidades) or "") if plano else "",
                 # Meios/condições da MENSALIDADE, quando o curso os publica (FCA-1300:
                 # boleto 20x, cartão até 12x, à vista). Ausente = não declarado: o cérebro
                 # não cita meio de pagamento que não esteja aqui (spec 08).

@@ -320,6 +320,44 @@ def _bloco_descontos(ctx):
         "chegar ao lead. ")
 
 
+def _bloco_meios(ctx):
+    """Taxa de inscrição × mensalidades com rótulos explícitos, mais as regras que o
+    agente violou de 09 a 14/12/2026 (secretaria, 14/12): ofereceu cartão para as
+    mensalidades do 0360 (só a taxa aceita cartão), deu 15% à vista no 0360 e no 1000
+    (só o 0480 tem), inventou desconto de grupo, passou o preço do 0480 a quem queria o
+    1000, chamou a taxa de 'matrícula' e respondeu 'Condições de pagamento' com a ementa."""
+    plano = ((ctx.get("curso") or {}).get("plano") or {})
+    linhas = ""
+    if plano.get("taxa_meios"):
+        linhas += f"Taxa de inscrição pode ser paga com: {plano['taxa_meios']}.\n"
+    if plano.get("mensalidades_meios"):
+        linhas += (f"Mensalidades podem ser pagas com: {plano['mensalidades_meios']}. "
+                   "Se o lead perguntar de cartão, diga que a TAXA de inscrição aceita cartão "
+                   "e as MENSALIDADES não — nunca junte as duas numa frase só.\n")
+    c = ctx.get("curso") or {}
+    fonte = (str(c.get("descontos") or "") + json.dumps(c.get("promocao") or {}, ensure_ascii=False)).lower()
+    # Determinístico: o 15% à vista é do 0480; com o portfólio inteiro no prompt, o
+    # modelo o estendia a outros cursos mesmo com a regra genérica.
+    sem_vista = ("" if c.get("codigo") is None or "vista" in fonte else
+                 "Este curso NÃO tem desconto para pagamento à vista — não ofereça nenhum "
+                 "(o desconto à vista que aparece no portfólio é de OUTRO curso).\n")
+    return (
+        ("MEIOS DE PAGAMENTO DESTE CURSO:\n" + linhas if linhas else "")
+        + "DESCONTO: cite SOMENTE o que está no campo 'descontos'/'promocao' do curso DESTA "
+        "conversa. Nunca ofereça desconto de grupo, de empresa ou à vista se o campo não "
+        "disser. Nunca use preço, desconto ou link de outro curso. Não existe desconto para "
+        "grupo nem para empresa: se perguntarem, diga que não há.\n"
+        + sem_vista +
+        "EX-ALUNO: os 10% de aluno/ex-aluno valem sobre o valor de TABELA das mensalidades — "
+        "nunca diga que é desconto 'na inscrição' ou 'na taxa'. Se o curso estiver em "
+        "campanha, o lead escolhe entre os 10% sobre a tabela e a promoção; não somam.\n"
+        "NOMENCLATURA: chame de 'taxa de inscrição', NUNCA 'taxa de matrícula' nem 'matrícula'.\n"
+        "CONDIÇÕES DE PAGAMENTO: se o lead pedir 'Condições de pagamento' (texto ou botão), "
+        "responda com os valores do curso — parcelas e valor da parcela, à vista, taxa de "
+        "inscrição e os meios de pagamento acima (e a promoção, se houver). Não mande a ementa "
+        "no lugar.\n")
+
+
 def _bloco_certificacao(ctx):
     """Vitor, 24/11/2026: lead perguntou se o certificado é lato sensu. Não é — e a base
     legada (Base_Conhecimento v1) dizia que era. Quem usa o título em concurso público
@@ -480,6 +518,7 @@ def _system_prompt(ctx, lead_nome=None, precedentes="", fase=None):
         "boleto do curso. Não invente etapas nem prazos além destes.\n"
         # ponytail: Enzo, 16/11/2026 — disse "recebi o boleto" e o agente respondeu que o
         # boleto não podia ser pago com cartão (ninguém perguntou, e não está nos dados)
+        + _bloco_meios(ctx) +
         "FORMA DE PAGAMENTO: só cite cartão, PIX, parcelamento ou qualquer meio de pagamento "
         "se estiver nos dados do curso. NUNCA afirme que um meio é ou NÃO é aceito sem estar "
         "nos dados, e não fale de cartão se o lead não perguntou. Perguntou e os dados não "

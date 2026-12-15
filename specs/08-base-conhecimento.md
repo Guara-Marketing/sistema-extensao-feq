@@ -110,13 +110,22 @@ publica mínimo de alunos); pacing contra um prazo de 2031 não informa nada.
 `codigo, nome, @type(Especializacao|Extensao), modalidade, horarioAula, professorResponsavel,
 requisito{nivelMinimo}, cargaHoraria{horas}?, vagasMin?, vagasMax?, publicoAlvo?, certificacao?,
 janelaInscricao{inicio?,fim}, janelaOferecimento{inicio,fim},
-planoPagamento{taxaInscricao,meiosPagamentoTaxa?,numParcelas,valorParcela,aVista}, urlExtecamp?, insightVenda,
+planoPagamento{taxaInscricao,meiosPagamentoTaxa?,meiosPagamentoMensalidades?,numParcelas,valorParcela,aVista}, urlExtecamp?, insightVenda,
 alertaCatalogo?, wasDerivedFrom`.
 
 `meiosPagamentoTaxa` (17/11/2026, confirmado pela coordenação): a taxa de inscrição da
 Extecamp aceita **boleto ou cartão de crédito**, em todos os cursos com taxa. Chega ao cérebro como
-`plano.taxa_meios`. O prompt proíbe citar meio de pagamento que não esteja nos dados, e
-os meios da mensalidade continuam sem registro.
+`plano.taxa_meios`. O prompt proíbe citar meio de pagamento que não esteja nos dados.
+
+`meiosPagamentoMensalidades` (14/12/2026, secretaria — Vitor; ok do Guilherme): as
+**mensalidades são só no boleto**; cartão vale só para a taxa. Chega ao cérebro como
+`plano.mensalidades_meios`, e `cerebro._bloco_meios` põe os dois em linhas separadas, com as
+regras que o agente violou de 09 a 14/12: 15% à vista só onde o curso o declara (0480),
+nada de desconto de grupo/empresa, preço ou link de outro curso, os 10% de ex-aluno sobre a
+tabela, "taxa de inscrição" (nunca "matrícula") e "Condições de pagamento" respondida com
+valores, não com a ementa. Aplicado por `atena/ops/mensalidades_boleto.py` a todo curso FEQ
+com plano, menos o FEQ-1150 (à vista em parcela única, aguarda a secretaria); ECO-1100 e
+FCA-1300 ficam fora. Teste: `test_meios_pagamento.py`.
 
 `taxaInscricao` (27/11/2026, Vitor): **R$ 24,00 em todo curso FEQ de extensão e difusão**;
 formação de especialistas segue em **R$ 69,00**. Aplicado por `atena/ops/taxa_extensao_24.py`
