@@ -9,10 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script>
-/* Meta Pixel — ID definido em config.js (mesmo pixel das LPs da Extensão FEQ) */
-(function(){var id=(window.LP_CONFIG||{}).META_PIXEL_ID;if(!id||!/^\d+$/.test(id))return;
+/* Meta Pixel — IDs em config.js: o das LPs da Extensão FEQ + o próprio da LP. Todo fbq('track') vai aos dois. */
+(function(){var C=window.LP_CONFIG||{},ids=[C.META_PIXEL_ID,C.META_PIXEL_EXTRA].filter(function(x){return x&&/^\d+$/.test(x)});if(!ids.length)return;
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init',id);fbq('track','PageView');})();
+ids.forEach(function(id){fbq('init',id)});fbq('track','PageView');})();
 </script>
 <style>
 :root{color-scheme:light;--blk:#0b0b0c;--bor:#7a1c26;--red:#b3283a;--ink:#0b0b0c;--soft:#5a5a5e;--line:#e3e3e6;--bg:#fff}

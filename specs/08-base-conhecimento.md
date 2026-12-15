@@ -67,6 +67,10 @@ Extecamp: não temos acesso ao ADM Cursos da FCA), com estas diferenças:
   R$ 625,72 no boleto") grava o card (`optin_fonte = lp_fca1300`), registra **`lp_externa`**
   (CAPI **Lead**, mesmo `event_id` do Pixel; um por pessoa) e devolve `redirect` = formulário
   oficial `/curso/inscricao/FCA-1300/013`. A LP redireciona sem esperar o backend.
+- **Dois Pixels na LP** (15/12/2026): o das LPs da FEQ (`META_PIXEL_ID`, lido do .env da Atena no
+  deploy) e o próprio da LP, `990614893837356` (`META_PIXEL_EXTRA` em `lps/fca1300/config.js`).
+  Todo `fbq('track')` vai aos dois; o CAPI da Atena só manda ao da FEQ, então o próprio recebe só
+  os eventos do navegador.
 - **Sem régua e sem Verificação**: `lp_externa` não está em `RECUPERAR_APOS_H` nem na fila —
   não há como conferir a inscrição. Card novo de curso aberto recebe o **1º contato** do agente
   na hora (`_primeiro_contato`, como o ECO-1100).

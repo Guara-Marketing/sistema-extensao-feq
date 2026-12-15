@@ -9,5 +9,5 @@ Página estática, conteúdo idêntico ao artefato aprovado pelo Vitor (07/12/20
 - telemetria de sessão → `/webhook/lp`.
 
 Hospedagem: VM Google 34.148.79.198, Caddy, `~/lp-fca1300/`, domínio `fca1300.extensaounicamp.com.br`.
-Deploy: `zsh lps/fca1300/deploy.sh` (lê o Pixel do .env da Atena). Imagens em `img/`.
+Deploy: `zsh lps/fca1300/deploy.sh` (lê o Pixel da FEQ do .env da Atena; o próprio da LP, 990614893837356, fica fixo em `config.js`). Imagens em `img/`.
 Lado Atena: specs/08 § FCA-1300, `atena/ops/inserir_fca1300.py`, `atena/tests/test_fca1300.py`.
