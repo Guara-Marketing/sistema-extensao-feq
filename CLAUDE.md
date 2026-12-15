@@ -198,7 +198,9 @@ Reescrita **v2** (monólito modular `atena/`, ancoragem ontológica) implementad
   nos 9 oferecimentos operados, total lido = total declarado pela página, e o relatório de
   contatos bate com a listagem. Corrigido bug que fazia a listagem *em andamento*
   (`cursoand.asp`) devolver zero em silêncio. Painel mostra inscritos+matriculados da turma
-  corrente contra o mínimo de alunos.
+  corrente contra o mínimo de alunos. Desde 15/12/2026 o painel mostra mín./máx. de alunos e
+  mede contra a **meta segura = mínimo + 30%, arredondada para cima** (o Growth/pacing
+  segue com `meta_seg` de `cursos_metas`).
 - ⏳ Fases 3 e 4 (inscrição/matrícula) (`specs/06`); envio WhatsApp e cérebro LLM reais dependem de chaves.
 - ⏳ Legado v1 (`feq_*.py`) mantido só como referência.
 - ✅ Catálogo multi-instituto (16/09/2026, `specs/08` § "Cursos fora da FEQ"): **ECO-1100**
@@ -296,8 +298,6 @@ Reescrita **v2** (monólito modular `atena/`, ancoragem ontológica) implementad
   `BigQuery Data Viewer` no dataset `eco1100` + `BigQuery Job User` no projeto. A chave circulou
   em texto em 19/10/2026: rotacionar.
 
-- ✅ FEQ-0499 confirmado em inscrição (turma **006**, até 06/02/2027) na coleta de
-  30/08/2026 — mas `cursos_metas` ainda diz turma `001`: corrigir o cadastro.
 - FEQ-0333 e FEQ-0655 não têm oferecimento em inscrição nem em andamento (coleta 30/08/2026).
 - ✅ Identidade institucional do agente por curso (16/09/2026, `atena/ontologia/servico.py::
   instituicao_do_codigo`): system prompt do cérebro, respostas fixas do orquestrador e cartão de
@@ -327,15 +327,13 @@ Reescrita **v2** (monólito modular `atena/`, ancoragem ontológica) implementad
   trunca. O app lê o arquivo com parser próprio; scripts avulsos devem fazer o mesmo.
 - As versões dos pacotes Python em produção foram fixadas iguais às do Lightsail
   (pyshacl 0.31.0, weasyprint 69.0); o deploy não as atualiza. Não há `requirements.txt`.
-- FEQ-0499: turma 006 aberta no ADM Cursos, aguardando abrir o link público de inscrição.
-  Quando sair: `POST /api/injetor/oferecimento` (turma + URL) — atualiza `cursos_metas` e
-  republica a LP num passo só.
+- ✅ **FEQ-0499/006 e FEQ-0331/005 no ar** (15/12/2026, `atena/ops/turmas_0499_0331.py`,
+  ontologia v0032 no VPS): links públicos abertos, vagas (20/40 e 15/60), datas e 1º boleto
+  conferidos no ADM Cursos; saíram o alerta do 0499 e o `urlInscricaoLead` do 0331.
 - ✅ **FEQ-1000 turma 019**: o link público da Extecamp abriu; `urlInscricaoLead` removido em
   30/11/2026 (`atena/ops/link_extecamp_abriu.py`, serve para o FEQ-0331 quando o link dele sair).
-- **FEQ-0331 nova turma** (16/11/2026): inscrições até 11/02/2027, aulas 26/02–01/08/2027,
-  sem turma/link na Extecamp ainda. Agente manda a LP (`urlInscricaoLead`); fichas ficam
-  pendentes no robô. Quando o link sair: `/api/injetor/oferecimento`, remover o campo e
-  reprocessar as fichas (`specs/08`).
+- FEQ-0331/005: fichas que ficaram pendentes no robô enquanto não havia link podem
+  ser reprocessadas (`specs/08`).
 - ✅ **Domínio `feq.guaramedia.com.br`** (30/11/2026): `ATENA_PUBLIC_URL`, as 11 LPs, os dois
   webhooks da Meta, a fórmula da planilha da secretaria e o Caddy passaram para ele; o
   pessoal `feq.vitoraugolis.com.br` saiu do Caddy. Favoritos (bookmarklets) da coleta e do
