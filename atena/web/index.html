@@ -125,6 +125,8 @@ body{margin:0;min-height:100vh;color:var(--text);
 .capc-num small{font-size:13.5px;font-weight:600;color:var(--text-muted);}
 .capc-bar{height:6px;border-radius:var(--r-pill);background:var(--border);margin:8px 0 5px;overflow:hidden;}
 .capc-bar i{display:block;height:100%;border-radius:inherit;}
+.capc-lim{display:flex;gap:12px;margin-top:6px;font-size:12.5px;color:var(--text-muted);}
+.capc-lim strong{color:var(--text);}
 .capc-kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;font-size:12.5px;}
 .capc-kv span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);}
 .capc-enc summary{cursor:pointer;list-style:none;}
@@ -1170,8 +1172,8 @@ function capDetalhe(c, hoje){
     d.boleto_data ? `boleto até ${_br(d.boleto_data)}` : null,
     (c.aulas_inicio||d.aulas_fim) ? `aulas ${_br(c.aulas_inicio)} a ${_br(d.aulas_fim)}` : null,
     insc!==null ? `${insc} inscritos${e.cancelados ? ` (${e.cancelados} cancel.)` : ''}` : 'sem coleta Extecamp',
-    d.meta ? `meta ${d.meta}${insc!==null ? ` (${Math.round(100*insc/d.meta)}%)` : ''} · meta segura ${d.meta_seg}` : null,
-    (v.min||v.max) ? `vagas ${v.min||'?'}–${v.max||'?'}` : null,
+    (v.min||v.max) ? `mín. ${v.min||'?'} · máx. ${v.max||'?'} alunos` : null,
+    d.meta_segura ? `meta segura ${d.meta_segura}${insc!==null ? ` (${Math.round(100*insc/d.meta_segura)}%)` : ''}` : null,
     d.modalidade||null, d.horario||null,
     d.carga_horas ? `${d.carga_horas} h` : null,
     d.a_vista ? `${isNaN(+d.a_vista) ? d.a_vista : (+d.a_vista).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})} à vista` : null,
@@ -1210,10 +1212,10 @@ function capCartao(c, hoje){
   const d = c.detalhe||{}, e = c.extecamp, v = d.vagas||{};
   const cls = {aberta:'t-ok', antecipada:'t-acc', fora_do_prazo:'t-warn', futura:'t-warn'}[c.status]||'t-bad';
   const dias = c.fim ? Math.round((new Date(c.fim) - new Date(hoje))/864e5) : null;
-  // Progresso: contra a meta (Growth); sem meta, contra o mínimo de vagas da Extecamp.
+  // Progresso: contra a meta segura (mínimo de alunos + 30%, calculada no servidor).
   // `inscritos` já é inscritos + matriculados (spec 20): a aba "Inscritos" da Extecamp
   // esvazia conforme a turma se matricula. Sem coleta -> "—", nunca "0".
-  const alvo = d.meta || v.min, n = e ? e.inscritos : null;
+  const alvo = d.meta_segura, n = e ? e.inscritos : null;
   const pct = (alvo && n!==null) ? Math.min(100, Math.round(100*n/alvo)) : 0;
   const cor = pct>=100 ? 'var(--ok)' : pct>=50 ? 'var(--warn)' : 'var(--bad)';
   const quando = e ? (e.coletado_em||'').replace('T',' ').slice(0,16) : '';
@@ -1223,7 +1225,6 @@ function capCartao(c, hoje){
     ['Fecha em', dias!==null && dias>=0 ? `<strong style="color:${dias<=7?'var(--bad)':'var(--text)'}">${dias} dia${dias===1?'':'s'}</strong>` : null],
     ['Boleto até', d.boleto_data && _br(d.boleto_data)],
     ['Aulas', (c.aulas_inicio||d.aulas_fim) ? `${_br(c.aulas_inicio)} – ${_br(d.aulas_fim)}` : null],
-    ['Vagas', [v.min && `mín. ${v.min}`, v.max && `máx. ${v.max}`].filter(Boolean).join(' · ')],
     ['Modalidade', d.modalidade], ['Horário', d.horario],
     ['Carga', d.carga_horas && `${d.carga_horas} h`],
     ['À vista', d.a_vista && (isNaN(+d.a_vista) ? d.a_vista : (+d.a_vista).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}))],
@@ -1233,11 +1234,12 @@ function capCartao(c, hoje){
     <div class="capc-top"><strong>${c.curso}</strong>${capIcones(c)}<span class="nm">${c.nome}</span><span class="tag ${cls}">${CAP_ROT[c.status]||c.status}</span></div>
     <div class="capc-body">
       <div>
-        <div class="capc-num">${n!==null ? n : '—'} <small>${alvo ? `/ ${alvo} ${d.meta?'meta':'mín.'}` : 'inscritos'}</small></div>
+        <div class="capc-num">${n!==null ? n : '—'} <small>${alvo ? `/ ${alvo} meta segura` : 'inscritos'}</small></div>
+        <div class="capc-lim"><span>mín. <strong>${v.min ?? '—'}</strong></span><span>máx. <strong>${v.max ?? '—'}</strong></span></div>
         <div class="capc-bar"><i style="width:${pct}%;background:${cor};"></i></div>
         <div class="muted fs-s">${
           n===null ? 'sem coleta da Extecamp ainda'
-          : `${pct}%${d.meta_seg ? ` · meta segura ${d.meta_seg}` : ''}${e.cancelados ? ` · ${e.cancelados} cancel.` : ''}`}</div>
+          : `${alvo ? pct+'% da meta' : 'sem mínimo de alunos'}${v.min && n<v.min ? ` · faltam ${v.min-n} p/ o mínimo` : ''}${e.cancelados ? ` · ${e.cancelados} cancel.` : ''}`}</div>
         ${quando ? `<div class="muted fs-s mt-2">coleta ${quando}</div>` : ''}
       </div>
       <div class="capc-kv">${kv}</div>

@@ -248,14 +248,20 @@ def captabilidade():
         except ValueError:
             ofer = {}
         m = metas.get(c) or {}
+        ext = totais_extecamp(c)
+        # Mín./máx. de alunos: catálogo; o que faltar, a coleta da Extecamp lê da turma.
+        vagas = {k: info["vagas"].get(k) or ((ext or {}).get("vagas") or {}).get(k)
+                 for k in ("min", "max")}
         cursos.append({**cap, "nome": info["nome"], "alerta": info.get("alerta"),
-                       "extecamp": totais_extecamp(c),
+                       "extecamp": ext,
                        "divergencias": divergencias_catalogo(c, info, ofer),
                        # detalhe p/ reporte: catálogo (ontologia) + meta (Growth, spec 15).
                        # Curso fora de cursos_metas (ex.: ECO-1100) não tem meta — fica None.
                        "detalhe": {
-                           "turma": m.get("turma"), "meta": m.get("meta_real"),
-                           "meta_seg": m.get("meta_seg"), "vagas": info["vagas"],
+                           "turma": m.get("turma"), "vagas": vagas,
+                           # meta segura = mínimo de alunos + 30%, arredondada para cima
+                           # (-(-x // 10) é teto inteiro: sem float, 15 -> 20, 46 -> 60)
+                           "meta_segura": -(-vagas["min"] * 13 // 10) if vagas["min"] else None,
                            "aulas_fim": info["aulas_fim"], "boleto_data": info["boleto_data"],
                            "modalidade": info["modalidade"], "horario": info["horario"],
                            "carga_horas": info["carga_horas"], "a_vista": info["plano"]["a_vista"],

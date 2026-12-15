@@ -233,13 +233,15 @@ def test_rotulo_antigo_nao_contamina_o_treino():
 
 
 def test_captabilidade_traz_meta_e_datas_para_reporte():
-    """O painel serve para reportar: cada curso traz meta (Growth) e datas (ontologia).
-    Curso fora de cursos_metas (ECO-1100) aparece sem meta, em vez de sumir."""
+    """O painel serve para reportar: cada curso traz mín./máx. de alunos, a meta segura
+    (mínimo + 30%, teto) e as datas (ontologia). Sem mínimo, sem meta — em vez de sumir."""
     cur = {c["curso"]: c for c in _cliente().get("/api/captabilidade").get_json()["cursos"]}
     d = cur["FEQ-0480"]["detalhe"]
-    assert d["meta"] == 50 and d["meta_seg"] == 65 and d["turma"], d
+    assert d["vagas"] == {"min": 45, "max": 60} and d["meta_segura"] == 59 and d["turma"], d
+    assert cur["FEQ-1000"]["detalhe"]["meta_segura"] == 60      # 46 * 1,3 = 59,8 -> 60
+    assert cur["FEQ-0331"]["detalhe"]["meta_segura"] == 20      # 15 * 1,3 = 19,5 -> 20
     assert "aulas_fim" in d and "url_inscricao" in d, d
-    assert cur["ECO-1100"]["detalhe"]["meta"] is None
+    assert cur["ECO-1100"]["detalhe"]["meta_segura"] is None
 
 
 def test_pre_inscricao_vai_para_aba_propria():
